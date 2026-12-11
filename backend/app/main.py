@@ -91,6 +91,24 @@ async def document(sid: str, doc_type: str = Form(...), file: UploadFile = File(
     return orch.handle_document(_session(sid), doc_type, file.filename or "upload", text)
 
 
+class Resolve(BaseModel):
+    choice: str
+    value: float | None = None
+
+
+@app.post("/api/sessions/{sid}/resolve")
+def resolve(sid: str, r: Resolve):
+    """Owner's explicit answer to a voice-vs-document conflict: confirm_document, keep_voice, reject_document, unsure."""
+    if r.choice not in orch.RESOLVE_CHOICES:
+        raise HTTPException(422, f"choice must be one of {orch.RESOLVE_CHOICES}")
+    s = _session(sid)
+    if not s.get("pending") or s["pending"]["kind"] != "conflict":
+        raise HTTPException(409, "nothing to resolve")
+    if r.value is not None and not (0 < r.value < 1e12):
+        raise HTTPException(422, "value out of range")
+    return orch.resolve(s, r.choice, r.value)
+
+
 @app.get("/api/sessions/{sid}/pack", response_class=HTMLResponse)
 def decision_pack(sid: str):
     return pack.render(_session(sid))
@@ -174,3 +192,8 @@ if FRONTEND.exists():
     @app.get("/app")
     def workspace():
         return FileResponse(FRONTEND / "index.html")
+
+    @app.get("/preview")
+    def motion_preview():
+        """Red-handset motion preview (four states). Separate from /app while under review."""
+        return FileResponse(FRONTEND / "preview.html")

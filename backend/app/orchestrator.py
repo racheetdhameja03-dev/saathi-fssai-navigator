@@ -10,6 +10,7 @@ Flow per owner turn:
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from datetime import datetime, timezone
@@ -176,12 +177,22 @@ def engine_facts(s) -> dict:
 
 
 # ------------------------------------------------------------------ turn handling
-def _resolve_conflict(s, text: str) -> bool:
+NEGATION = re.compile(r"\b(galat|nahi|nahin|wrong|not|incorrect|isn.t)\b")
+
+
+def _resolve_conflict(s, text: str) -> str | None:
+    """Read a spoken/typed answer to a conflict. Returns 'resolved', 'rejected' or None (still unclear).
+
+    A mention of the document together with a negation ("ITR galat hai") is a rejection, never a pick.
+    """
     p = s["pending"]
     cands = p["candidates"]
     t = text.lower()
+    names_doc = any(k in t for k in ("itr", "document", "kagaz", "return"))
+    if names_doc and NEGATION.search(t):
+        return "rejected"
     pick = None
-    if any(k in t for k in ("itr", "document", "kagaz", "return")):
+    if names_doc:
         pick = next((c for c in cands if c["source"].startswith("document")), None)
     amounts = hinglish.parse_amounts(t)
     if not amounts:
@@ -196,11 +207,58 @@ def _resolve_conflict(s, text: str) -> bool:
         if abs(pick["value"] - a) > 0.05 * pick["value"]:
             pick = None
     if pick is None:
-        return False
+        return None
+    _confirm_candidate(s, pick)
+    return "resolved"
+
+
+def _confirm_candidate(s, pick):
+    p = s["pending"]
     _set_fact(s, p["fact"], pick["value"], CONFIRMED, f"{pick['source']}, owner confirmed")
-    _audit(s, "contradiction_resolved", {"fact": p["fact"], "value": pick["value"]})
+    _audit(s, "contradiction_resolved", {"fact": p["fact"], "value": pick["value"], "source": pick["source"]})
     s["pending"] = None
-    return True
+
+
+HOLD_REPLY = {
+    "reject_document": ("Theek hai, ITR ka figure maine nahi maana. ₹1.5 crore ki line Registration aur State Licence ko "
+                        "alag karti hai, isliye jab tak sahi figure ka saboot (jaise revised ITR ya CA certificate) nahi milta, "
+                        "pathway on hold rahega.",
+                        "OK, I have not accepted the ITR figure. ₹1.5 crore separates Registration from a State Licence, so "
+                        "the pathway stays on hold until the right figure has proof (such as a revised ITR or a CA certificate)."),
+    "unsure": ("Koi baat nahi. Apne CA ya accountant se ITR ka gross receipts figure check kar lijiye. Tab tak pathway on hold hai.",
+               "That's fine. Check the ITR gross receipts figure with your CA or accountant. The pathway stays on hold until then."),
+}
+RESOLVE_CHOICES = ("confirm_document", "keep_voice", "reject_document", "unsure")
+
+
+def resolve(s: dict, choice: str, value: float | None = None) -> dict:
+    """The owner's explicit answer to a pending conflict (button press, not parsed speech)."""
+    t0 = time.perf_counter()
+    p = s.get("pending")
+    if not p or p["kind"] != "conflict":
+        raise ValueError("no conflict to resolve")
+    if choice not in RESOLVE_CHOICES:
+        raise ValueError(f"unknown choice {choice!r}")
+    s["turn"] += 1
+    s["transcript"].append({"role": "user", "choice": choice, "value": value, "turn": s["turn"], "ts": now()})
+    cands = p["candidates"]
+    if choice == "confirm_document":
+        _confirm_candidate(s, next(c for c in cands if c["source"].startswith("document")))
+        return _finish(s, [], [], t0)
+    if choice == "keep_voice":
+        _confirm_candidate(s, next(c for c in cands if not c["source"].startswith("document")))
+        return _finish(s, [], [], t0)
+    if choice == "reject_document":
+        p["rejected"] = True
+        _audit(s, "owner_rejected_document", {"fact": p["fact"], "value": value})
+        if value:
+            cand = {"value": value, "source": f"owner correction · turn {s['turn']} · no document yet"}
+            p["candidates"] = [c for c in cands if not c["source"].startswith("owner correction")] + [cand]
+            s["facts"][p["fact"]]["candidates"] = p["candidates"]
+    else:
+        p["unsure"] = True
+        _audit(s, "owner_unsure", {"fact": p["fact"]})
+    return _finish(s, [HOLD_REPLY[choice]], ["S-ORDER-2026"], t0, ask_conflict=False)
 
 
 def handle_message(s: dict, text: str, lang: str = "auto", asr_confidence: float | None = None,
@@ -254,7 +312,12 @@ def handle_message(s: dict, text: str, lang: str = "auto", asr_confidence: float
 
     # 3. pending contradiction
     if s.get("pending") and s["pending"]["kind"] == "conflict":
-        if not _resolve_conflict(s, norm):
+        outcome = _resolve_conflict(s, norm)
+        if outcome == "rejected":
+            s["pending"]["rejected"] = True
+            _audit(s, "owner_rejected_document", {"fact": s["pending"]["fact"], "value": None, "said": norm})
+            return _finish(s, [HOLD_REPLY["reject_document"]], ["S-ORDER-2026"], t0, ask_conflict=False)
+        if outcome is None:
             c = s["pending"]["candidates"]
             return _finish(s, [(f"Maaf kijiye, samajh nahi aaya. {inr(c[0]['value'])} ({c[0]['source']}) ya "
                                 f"{inr(c[1]['value'])} ({c[1]['source']}) — kaunsa sahi hai?",
@@ -289,7 +352,7 @@ def handle_document(s: dict, doc_type: str, filename: str, text: str) -> dict:
     s["turn"] += 1
     facts = extractor.extract_document(doc_type, text)
     s["documents"].append({"type": doc_type, "name": filename, "turn": s["turn"], "extracted": facts,
-                           "verified": False})
+                           "verified": False, "meta": document_meta(text)})
     label = DOC_TYPES.get(doc_type, doc_type)
     s["transcript"].append({"role": "user", "doc": filename, "doc_type": doc_type, "doc_label": label,
                             "extract": {k: describe(k, v) for k, v in facts.items()}, "turn": s["turn"], "ts": now()})
@@ -301,6 +364,18 @@ def handle_document(s: dict, doc_type: str, filename: str, text: str) -> dict:
         parts.append((f"{label} mil gaya. (Abhi iski jaanch insaan karega — main content verify nahi karti.)",
                       f"Received {label}. (Content is not verified automatically; a person checks it.)"))
     return _finish(s, parts, [], t0)
+
+
+def document_meta(text: str) -> dict:
+    """Period and business as printed on the document, so the owner can check they match. Not verified."""
+    meta = {}
+    for key, pat in (("financial_year", r"financial year[:\s]*(\d{4}-\d{2})"),
+                     ("assessment_year", r"assessment year[:\s]*(\d{4}-\d{2})"),
+                     ("business", r"business[:\s]*([^\n]+)")):
+        m = re.search(pat, text, re.I)
+        if m:
+            meta[key] = m.group(1).strip()
+    return meta
 
 
 # ------------------------------------------------------------------ replies
@@ -318,13 +393,13 @@ def _next_question(s) -> list[tuple[str, str]]:
     return []
 
 
-def _finish(s, parts, cites, t0) -> dict:
+def _finish(s, parts, cites, t0, ask_conflict=True) -> dict:
     res = evaluate(engine_facts(s))
     prev = s.get("prev") or {}
     event = None
     pending = s.get("pending")
 
-    if pending and pending["kind"] == "conflict" and not any("kaunsa" in p[0] for p in parts):
+    if pending and pending["kind"] == "conflict" and ask_conflict and not any("kaunsa" in p[0] for p in parts):
         c = pending["candidates"]
         parts.append((f"{c[1]['source'].split('·')[-1].strip()} mein {inr(c[1]['value'])} dikh raha hai, par aapne "
                       f"{inr(c[0]['value'])} bataya tha. Kaunsa sahi hai? Jab tak yeh clear nahi hota, main pathway tay nahi karungi.",
