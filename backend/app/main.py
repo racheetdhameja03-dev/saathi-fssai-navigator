@@ -196,4 +196,4 @@ if FRONTEND.exists():
     @app.get("/preview")
     def motion_preview():
         """Red-handset motion preview (four states). Separate from /app while under review."""
-        return FileResponse(FRONTEND / "preview.html")
+        return FileResponse(FRONTEND / "preview.html", headers={"Cache-Control": "no-cache"})

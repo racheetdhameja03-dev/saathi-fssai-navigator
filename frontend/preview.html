@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saathi — motion preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wdth,wght@62.5..100,400..900&display=swap">
+<link rel="stylesheet" href="/assets/preview.css?v=17">
+</head>
+<body data-scene="entry" data-lang="en">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="word" href="/preview" aria-label="Saathi, start">Saathi</a>
+  <div class="bar-right">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang-btn="en" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" data-lang-btn="hi" aria-pressed="false" lang="hi">हिं</button>
+    </div>
+    <a class="bar-link" id="judgeLink" href="/app" data-t="judge">Evidence</a>
+    <button type="button" class="menu-btn" aria-haspopup="dialog" aria-controls="menu" id="menuBtn"><span data-t="menu">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  </div>
+</header>
+
+<!-- stage: decorative layers. Everything readable or clickable is in <main>. -->
+<div class="stage" aria-hidden="true">
+  <div class="sweep" id="sweep"></div>
+  <div class="handset" id="handset">
+    <div class="handset-swing" id="handsetSwing">
+      <div class="handset-shadow"></div>
+      <svg class="handset-svg" viewBox="0 0 640 330" width="640" height="330">
+        <defs>
+          <linearGradient id="hBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FF6A55"/><stop offset=".22" stop-color="#E8301F"/>
+            <stop offset=".62" stop-color="#C41A10"/><stop offset="1" stop-color="#7E0B06"/>
+          </linearGradient>
+          <linearGradient id="hCup" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FF7560"/><stop offset=".35" stop-color="#E02A1B"/>
+            <stop offset=".8" stop-color="#A3130A"/><stop offset="1" stop-color="#6E0904"/>
+          </linearGradient>
+          <radialGradient id="hFace" cx=".42" cy=".38" r=".7">
+            <stop offset="0" stop-color="#F0432F"/><stop offset=".7" stop-color="#B9170D"/><stop offset="1" stop-color="#7A0A05"/>
+          </radialGradient>
+          <radialGradient id="hGloss" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="holes" width="14" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+            <ellipse cx="7" cy="6" rx="2.6" ry="2.1" fill="#5A0703"/><ellipse cx="7.6" cy="6.6" rx="1.6" ry="1.2" fill="#2A0201" opacity=".7"/>
+          </pattern>
+          <clipPath id="faceL"><ellipse cx="126" cy="236" rx="74" ry="27"/></clipPath>
+          <clipPath id="faceR"><ellipse cx="514" cy="236" rx="74" ry="27"/></clipPath>
+        </defs>
+        <!-- cord boot under the mouthpiece; the cord itself is a separate path on the stage -->
+        <path d="M548 222c14 6 26 18 30 34" fill="none" stroke="#9E140B" stroke-width="13" stroke-linecap="round"/>
+        <!-- handle -->
+        <path d="M104 86C210 44 430 44 536 86c14 6 18 22 12 38-4 10-14 14-26 10C430 104 210 104 118 134c-12 4-22 0-26-10-6-16-2-32 12-38z" fill="url(#hBody)"/>
+        <path d="M130 76C230 46 410 46 510 76" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+        <path d="M160 70C250 52 390 52 480 70" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+        <!-- earpiece -->
+        <path d="M84 100C88 76 168 74 174 98c12 42 26 82 30 116 2 32-158 36-156 2 4-36 22-76 36-116z" fill="url(#hCup)"/>
+        <path d="M92 108c-10 34-22 66-26 96" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="126" cy="236" rx="76" ry="29" fill="#8C0D07"/>
+        <ellipse cx="126" cy="236" rx="74" ry="27" fill="url(#hFace)"/>
+        <g clip-path="url(#faceL)"><ellipse cx="126" cy="238" rx="38" ry="14" fill="url(#holes)"/></g>
+        <ellipse cx="96" cy="140" rx="10" ry="34" fill="url(#hGloss)" transform="rotate(-14 96 140)"/>
+        <!-- mouthpiece -->
+        <path d="M472 100C476 76 556 74 562 98c12 42 26 82 30 116 2 32-158 36-156 2 4-36 22-76 36-116z" fill="url(#hCup)"/>
+        <path d="M480 108c-10 34-22 66-26 96" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="514" cy="236" rx="76" ry="29" fill="#8C0D07"/>
+        <ellipse cx="514" cy="236" rx="74" ry="27" fill="url(#hFace)"/>
+        <g clip-path="url(#faceR)"><ellipse cx="514" cy="238" rx="40" ry="15" fill="url(#holes)"/></g>
+        <ellipse cx="482" cy="140" rx="10" ry="34" fill="url(#hGloss)" transform="rotate(-14 482 140)"/>
+        <circle id="cordAnchor" cx="578" cy="258" r="1" fill="none"/>
+      </svg>
+    </div>
+  </div>
+  <svg class="cord" id="cordSvg"><path id="cord" d=""/></svg>
+</div>
+
+<main id="main">
+  <!-- 1 · ENTRY -->
+  <section class="scene s-entry" data-for="entry" aria-labelledby="h-entry">
+    <h1 id="h-entry" class="boliye" data-t="boliye">Boliye.</h1>
+    <p class="lede" data-t="lede">Food licence taiyaari, aapki bhaasha mein.</p>
+    <div class="entry-actions">
+      <button type="button" class="cta" id="talkBtn"><span data-t="talk">Talk to Saathi</span> <span aria-hidden="true">↗</span></button>
+      <button type="button" class="text-link" data-action="type" data-t="typeInstead">Type instead</button>
+    </div>
+  </section>
+
+  <!-- 2 · TALK / LISTENING -->
+  <section class="scene s-talk" data-for="talk" aria-labelledby="h-talk">
+    <p class="asks"><span class="asks-k" data-t="saathiAsks">Saathi asks</span> <span id="question" data-t="q1">Tell me about your food business: what you make, where, and your yearly turnover.</span></p>
+    <h1 id="h-talk" class="caption" aria-live="polite"><span id="caption"></span></h1>
+    <p class="said-full" id="saidFull"></p>
+    <div class="status" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span><span id="statusText">Ready</span>
+      <span class="sim" id="simLabel" hidden data-t="simulated">Simulated input · scripted line, no microphone</span>
+    </div>
+    <div class="talk-actions" id="talkActions">
+      <button type="button" class="act act-primary" id="micBtn" data-t="speak">Speak</button>
+      <button type="button" class="act" id="stopBtn" hidden data-t="stop">Stop</button>
+      <button type="button" class="act" data-action="type" data-t="type">Type</button>
+      <label class="act act-file" id="uploadLbl"><span data-t="uploadItr">Upload ITR</span><input type="file" id="fileIn" accept=".pdf,.txt"></label>
+      <button type="button" class="act" id="sampleItrBtn" hidden data-t="sampleItr">Use fictional sample ITR</button>
+      <button type="button" class="act act-quiet" id="simBtn" data-t="simLine">Play scripted line (simulated)</button>
+    </div>
+    <form class="typebox" id="typeBox" hidden>
+      <label for="typeIn" class="sr" data-t="typeLabel">Type your answer</label>
+      <input id="typeIn" autocomplete="off" placeholder="Main Jaipur mein achaar banati hoon…">
+      <button class="act act-primary" type="submit" data-t="send">Send</button>
+    </form>
+    <div class="wave-slot" id="waveSlot" aria-hidden="true"></div>
+    <div class="reply" id="reply" hidden>
+      <p class="reply-text" id="replyText"></p>
+      <p class="reply-gloss" id="replyGloss"></p>
+      <p class="cites" id="replyCites"></p>
+    </div>
+  </section>
+
+  <!-- 3 · COMPARE -->
+  <section class="scene s-compare" data-for="compare" aria-labelledby="h-compare">
+    <div class="slips">
+      <article class="slip slip-voice" aria-label="Voice observation">
+        <header><span data-t="voice">Voice</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></header>
+        <p class="amt" id="voiceAmt">—</p>
+        <dl id="voiceMeta"></dl>
+        <p class="slip-note" id="voiceNote"></p>
+      </article>
+      <article class="slip slip-doc" aria-label="Document observation">
+        <header><span>ITR</span><span class="ay" id="docAy"></span></header>
+        <p class="amt" id="docAmt">—</p>
+        <dl id="docMeta"></dl>
+        <p class="slip-note" id="docNote"></p>
+      </article>
+    </div>
+    <div class="ask-block">
+      <h1 id="h-compare" class="same" data-t="same">Same business and year?</h1>
+      <p class="consequence" id="consequence" data-t="consequence">₹1.5 crore separates Registration from a State Licence. These two figures fall on different sides, so no pathway is decided until you answer.</p>
+      <div class="choices" id="choices">
+        <button type="button" class="act act-black" id="confirmBtn" data-t="confirmItr">Confirm ITR amount</button>
+        <button type="button" class="text-link" id="correctBtn" aria-expanded="false" aria-controls="correctForm" data-t="correct">Correct it</button>
+        <button type="button" class="text-link" id="unsureBtn" data-t="unsure">Unsure</button>
+      </div>
+      <form class="correct" id="correctForm" hidden>
+        <p data-t="correctExplain">Tell Saathi the ITR figure is wrong. The decision stays on hold until the right figure has proof.</p>
+        <label for="correctIn" data-t="rightFigure">Right figure, if you know it (optional)</label>
+        <div class="correct-row"><span class="rupee" aria-hidden="true">₹</span><input id="correctIn" inputmode="decimal" placeholder="1.45 crore"><button type="submit" class="act act-black" data-t="keepHold">Mark ITR as wrong</button><button type="button" class="text-link" id="correctCancel" data-t="cancel">Cancel</button></div>
+      </form>
+      <div class="hold" id="hold" hidden role="status" tabindex="-1">
+        <p class="hold-k" data-t="onHold">On hold · no pathway decided</p>
+        <p class="hold-text" id="holdText"></p>
+        <div class="choices">
+          <label class="act act-file"><span data-t="uploadProof">Upload revised ITR or CA certificate</span><input type="file" id="fileIn2" accept=".pdf,.txt"></label>
+          <button type="button" class="text-link" id="reconfirmBtn" data-t="reconfirm">Use the ITR amount after all</button>
+        </div>
+      </div>
+      <p class="settled" id="settled" hidden></p>
+    </div>
+  </section>
+
+  <!-- 4 · VERDICT -->
+  <section class="scene s-verdict" data-for="verdict" aria-labelledby="h-verdict">
+    <div class="v-top">
+      <p class="v-k" data-t="suggested">Suggested pathway</p>
+      <p class="v-confirmed" id="vConfirmed"></p>
+      <h1 id="h-verdict" class="v-path"><span id="vPath"></span></h1>
+    </div>
+    <div class="v-paper">
+      <p class="v-change"><span class="was" id="vWas"></span> <span aria-hidden="true">→</span> <b id="vNow"></b> <span class="fee" id="vFee"></span></p>
+      <p class="v-reason" id="vReason"></p>
+      <p class="v-next" id="vNext"></p>
+      <div class="v-actions">
+        <button type="button" class="act act-black v-eq" id="whyBtn" aria-expanded="false" aria-controls="why" data-t="why">What changed and why</button>
+        <a class="act act-black v-eq" id="checklistLink" href="/app"><span data-t="viewChecklist">View updated checklist</span> ↗</a>
+      </div>
+      <div class="why" id="why" hidden></div>
+      <p class="v-legal" data-t="legal">A readiness suggestion, not an approval. Only the Licensing Authority grants a licence. Nothing has been submitted.</p>
+    </div>
+  </section>
+</main>
+
+<p class="mock-note" data-t="mock">Prototype · fictional business · nothing is submitted</p>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <form method="dialog"><button class="menu-close" aria-label="Close menu">×</button></form>
+  <nav>
+    <a href="/preview" data-t="mTalk">Talk</a>
+    <a href="#" data-goto="verdict" data-t="mVerdict">Verdict</a>
+    <a href="/app" data-t="mChecklist">Checklist</a>
+    <a href="/app" data-t="mProfile">Profile</a>
+    <a href="#" data-goto="compare" data-t="mFlags">Flags</a>
+    <a href="/app" data-t="mEvidence">Judge evidence</a>
+    <a href="#" id="packLink" data-t="mPack">Pack (mock)</a>
+  </nav>
+  <p class="menu-note" data-t="menuNote">Checklist, Profile and Evidence open the current workspace until their new design is approved.</p>
+  <button type="button" class="text-link" id="restartBtn" data-t="restart">Start a new demo session</button>
+</dialog>
+
+<script src="/assets/preview.js?v=17"></script>
+</body>
+</html>

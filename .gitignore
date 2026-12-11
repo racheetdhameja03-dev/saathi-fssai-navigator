@@ -5,3 +5,6 @@ __pycache__/
 node_modules/
 .env
 data/
+
+# local review captures (GIFs, screenshots)
+review/

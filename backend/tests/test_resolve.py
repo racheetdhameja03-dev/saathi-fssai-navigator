@@ -120,3 +120,27 @@ def test_hinglish_tag_na_is_not_a_rejection(client):
     sid, _ = conflicted(client)
     v = client.post(f"/api/sessions/{sid}/message", json={"text": "ITR wala sahi hai na"}).json()
     assert v["pending"] is None and v["pathway"] == "state_licence"
+
+
+def test_new_document_during_hold_joins_the_conflict(client, tmp_path):
+    sid, _ = conflicted(client)
+    resolve(client, sid, choice="reject_document", value=14500000)
+    revised = tmp_path / "revised_itr_FICTIONAL.txt"
+    revised.write_text("Revised return (fictional)\nFinancial year: 2025-26\nGross receipts / turnover: Rs 1,45,20,000\n")
+    with open(revised, "rb") as f:
+        v = client.post(f"/api/sessions/{sid}/document", data={"doc_type": "itr"},
+                        files={"file": (revised.name, f, "text/plain")}).json()
+    assert v["pending"]["kind"] == "conflict"          # still the owner's call
+    assert v["pathway"] is None
+    assert any(c["value"] == 14520000 for c in v["pending"]["candidates"])
+    v = resolve(client, sid, choice="confirm_document")  # confirms the latest document
+    assert turnover(v)["status"] == "confirmed"
+    assert next(f for f in v["facts"] if f["name"] == "turnover_inr")["value"].startswith("₹1.45")
+    assert v["pathway"] == "registration"
+
+
+def test_amounts_near_the_line_are_not_rounded_onto_it():
+    assert orchestrator.inr(15040000) == "₹1.504 crore"
+    assert orchestrator.inr(16240000) == "₹1.624 crore"
+    assert orchestrator.inr(14000000) == "₹1.4 crore"
+    assert orchestrator.inr(15000000) == "₹1.5 crore"

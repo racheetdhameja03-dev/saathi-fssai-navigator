@@ -76,7 +76,8 @@ def inr(v: int | float | None) -> str:
     if v is None:
         return "—"
     if v >= 1e7:
-        return f"₹{v / 1e7:.2f}".rstrip("0").rstrip(".") + " crore"
+        # three decimals: two would show ₹1,50,40,000 as "₹1.5 crore", hiding that it is above the line
+        return f"₹{v / 1e7:.3f}".rstrip("0").rstrip(".") + " crore"
     return f"₹{v / 1e5:.2f}".rstrip("0").rstrip(".") + " lakh"
 
 
@@ -142,6 +143,15 @@ def merge_facts(s, facts: dict, source: str, from_document: bool) -> list[str]:
             continue
         if name == "turnover_inr":
             status = CONFIRMED if from_document else PROVISIONAL
+            if cur and cur["status"] == CONFLICT and s.get("pending", {}) and s["pending"].get("fact") == name:
+                # new evidence while the owner is deciding: add it to the comparison, never settle it silently
+                p = s["pending"]
+                if not any(c["value"] == v and c["source"] == source for c in p["candidates"]):
+                    p["candidates"].append({"value": v, "source": source})
+                    cur["candidates"] = p["candidates"]
+                    _audit(s, "conflict_new_evidence", {"fact": name, "value": v, "source": source})
+                    changed.append(name)
+                continue
             if cur and cur["value"] is not None and cur["status"] != CONFLICT:
                 old = cur["value"]
                 same = abs(old - v) <= TURNOVER_TOLERANCE * max(old, v)
@@ -193,7 +203,8 @@ def _resolve_conflict(s, text: str) -> str | None:
         return "rejected"
     pick = None
     if names_doc:
-        pick = next((c for c in cands if c["source"].startswith("document")), None)
+        docs = [c for c in cands if c["source"].startswith("document")]
+        pick = docs[-1] if docs else None
     amounts = hinglish.parse_amounts(t)
     if not amounts:
         nums = hinglish.bare_numbers(t)
@@ -243,7 +254,7 @@ def resolve(s: dict, choice: str, value: float | None = None) -> dict:
     s["transcript"].append({"role": "user", "choice": choice, "value": value, "turn": s["turn"], "ts": now()})
     cands = p["candidates"]
     if choice == "confirm_document":
-        _confirm_candidate(s, next(c for c in cands if c["source"].startswith("document")))
+        _confirm_candidate(s, [c for c in cands if c["source"].startswith("document")][-1])
         return _finish(s, [], [], t0)
     if choice == "keep_voice":
         _confirm_candidate(s, next(c for c in cands if not c["source"].startswith("document")))
