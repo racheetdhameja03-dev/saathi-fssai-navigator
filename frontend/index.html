@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi — FSSAI readiness navigator</title>
+<meta name="theme-color" content="#08090a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop offset='0' stop-color='%23c9c4ff'/%3E%3Cstop offset='.55' stop-color='%236e66ff'/%3E%3Cstop offset='1' stop-color='%2312b5a6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#composer-input">Skip to conversation</a>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" aria-label="Workspace">
+    <a class="brand" href="/" title="Back to cover">
+      <span class="brand__orb" aria-hidden="true"></span>
+      <div><b>Saathi</b><small>FSSAI readiness</small></div>
+    </a>
+
+    <div class="side__group">
+      <span class="side__lbl">Journey</span>
+      <div class="journey">
+        <span class="journey__t">New application</span>
+        <span class="journey__s">FSSAI · rules as of 01.04.2026</span>
+      </div>
+    </div>
+
+    <nav class="side__nav" aria-label="Views">
+      <button class="nav-i is-on" data-tab="checklist"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Checklist<span class="kbd">1</span><span class="cnt" id="cnt-checklist"></span></button>
+      <button class="nav-i" data-tab="profile"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"/></svg>Profile<span class="kbd">2</span><span class="cnt" id="cnt-profile"></span></button>
+      <button class="nav-i" data-tab="flags"><svg viewBox="0 0 16 16"><path d="M4 14V2.5M4 3h8l-1.6 3L12 9H4"/></svg>Flags<span class="kbd">3</span><span class="cnt cnt--hot" id="cnt-flags"></span></button>
+      <button class="nav-i" data-tab="evidence"><svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9H4z M10 2v3h3"/></svg>Evidence<span class="kbd">4</span></button>
+      <button class="nav-i" data-tab="pack"><svg viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Decision pack<span class="kbd">5</span></button>
+    </nav>
+
+    <div class="side__foot">
+      <div class="metrics" aria-label="Session metrics">
+        <div><span>Turns</span><b id="m-turns">0</b></div>
+        <div><span>Median</span><b id="m-lat">—</b></div>
+        <div><span>Cost</span><b id="m-cost">₹0</b></div>
+      </div>
+      <div class="extractor" id="m-ext">Extractor · —</div>
+      <div class="mock">MOCK · fictional business · nothing is ever submitted</div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="top">
+      <div class="crumbs"><span>FSSAI</span><i>/</i><span>New application</span><i>/</i><b id="crumb-biz">Untitled business</b></div>
+      <div class="top__r">
+        <span class="speech-badge" id="speech-badge" title="Which speech engine the server is using">Voice · checking…</span>
+        <label class="switch"><input type="checkbox" id="gloss-toggle" checked><span></span>English gloss</label>
+        <label class="switch"><input type="checkbox" id="tts-toggle"><span></span>Speak replies</label>
+        <button class="btn btn--ghost" id="new-session" title="Start a new session">New session</button>
+        <a class="btn btn--primary" id="dl-pack" href="#" target="_blank" rel="noopener">Open decision pack <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <div class="stage">
+      <!-- ---------- TALK ---------- -->
+      <section class="talk" aria-label="Conversation">
+        <div class="orb-wrap">
+          <canvas class="orb" id="orb" width="440" height="440" aria-hidden="true"></canvas>
+          <div class="orb-state" id="orb-state" aria-live="polite">Tap the mic or type to begin</div>
+          <div class="live" id="live" aria-live="polite"></div>
+        </div>
+
+        <div class="log" id="log" aria-live="polite" aria-label="Transcript"></div>
+
+        <div class="composer">
+          <div class="demo-bar">
+            <button class="chip chip--demo" id="demo-next" title="Play the next scripted owner line (N)"><span class="dot"></span>Demo · next line <span class="kbd">N</span></button>
+            <span class="demo-hint" id="demo-hint"></span>
+          </div>
+          <form class="input" id="composer">
+            <button type="button" class="icon-btn" id="attach" title="Upload a document" aria-label="Upload a document">
+              <svg viewBox="0 0 16 16"><path d="M10.5 4.5 5.4 9.6a1.5 1.5 0 0 0 2.1 2.1l5.3-5.3a3 3 0 0 0-4.2-4.2L3.3 7.5a4.5 4.5 0 0 0 6.4 6.4l3.8-3.8"/></svg>
+            </button>
+            <input id="composer-input" autocomplete="off" placeholder="Bolein ya likhein… e.g. “Main achaar banati hoon, turnover 40 lakh hai”" aria-label="Message">
+            <select id="lang" aria-label="Speech language">
+              <option value="en-IN" data-sarvam="unknown">Hinglish</option>
+              <option value="hi-IN" data-sarvam="hi-IN">हिंदी</option>
+              <option value="en-IN" data-sarvam="en-IN">English</option>
+            </select>
+            <button type="button" class="mic" id="mic" aria-label="Hold to talk" title="Talk (Space)">
+              <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            </button>
+          </form>
+          <div class="upload-pop" id="upload-pop" hidden>
+            <div class="upload-pop__h">Upload a document</div>
+            <label>Type
+              <select id="doc-type"></select>
+            </label>
+            <input type="file" id="doc-file" accept=".pdf,.txt">
+            <div class="upload-pop__row">
+              <button class="btn btn--ghost" type="button" id="use-sample">Use fictional sample ITR</button>
+              <button class="btn btn--primary" type="button" id="doc-send">Upload</button>
+            </div>
+            <p class="fine">Use fictional documents only. Content of non-ITR documents is recorded as received, not verified.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- WORKSPACE ---------- -->
+      <section class="work" aria-label="Workspace">
+        <!-- Verdict -->
+        <div class="verdict" id="verdict">
+          <div class="verdict__head">
+            <span class="eyebrow">Pathway</span>
+            <span class="state-pill" id="v-state">Undetermined</span>
+          </div>
+          <div class="verdict__title" id="v-title">Waiting for business facts</div>
+          <p class="verdict__why" id="v-why">Tell Saathi what you make and your annual turnover.</p>
+
+          <div class="track" id="track" aria-hidden="true">
+            <div class="track__seg" data-tier="registration"><b>Registration</b><span>Form A · up to ₹1.5 Cr</span></div>
+            <div class="track__seg" data-tier="state_licence"><b>State Licence</b><span>Form B · ₹1.5–50 Cr</span></div>
+            <div class="track__seg" data-tier="central_licence"><b>Central Licence</b><span>Form B · above ₹50 Cr · listed categories</span></div>
+            <div class="track__marker" id="track-marker" hidden><span id="track-val"></span></div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span>Blockers</span><b id="k-block">0</b></div>
+            <div class="kpi"><span>Unresolved</span><b id="k-unres">0</b></div>
+            <div class="kpi"><span>Escalations</span><b id="k-esc">0</b></div>
+            <div class="kpi"><span>Fee / year</span><b id="k-fee">—</b></div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="panel" id="tab-checklist" role="tabpanel">
+          <div class="panel__head"><h2>Requirements</h2><div class="legend">
+            <span><i class="si si--applicable"></i>Applicable</span><span><i class="si si--conditional"></i>Conditional</span>
+            <span><i class="si si--unresolved"></i>Unresolved</span><span><i class="si si--inapplicable"></i>Not applicable</span></div></div>
+          <div id="checklist" class="rows"></div>
+        </div>
+        <div class="panel" id="tab-profile" role="tabpanel" hidden>
+          <div class="panel__head"><h2>Business profile</h2><span class="sub">Every fact shows where it came from</span></div>
+          <div id="profile" class="rows"></div>
+          <div class="panel__head panel__head--sub"><h2>Documents</h2></div>
+          <div id="docs" class="rows"></div>
+        </div>
+        <div class="panel" id="tab-flags" role="tabpanel" hidden>
+          <div class="panel__head"><h2>Exceptions &amp; escalations</h2><span class="sub">Fixed triggers — never decided by the AI</span></div>
+          <div id="flags" class="flags"></div>
+        </div>
+        <div class="panel" id="tab-evidence" role="tabpanel" hidden>
+          <div class="panel__head"><h2>Official sources</h2><span class="sub">Stored with date and version</span></div>
+          <div id="sources" class="sources"></div>
+          <div class="panel__head panel__head--sub"><h2>Rules trace</h2><span class="sub">Deterministic engine · this turn</span></div>
+          <pre id="trace" class="trace"></pre>
+        </div>
+        <div class="panel" id="tab-pack" role="tabpanel" hidden>
+          <div class="panel__head"><h2>Decision pack preview</h2><a class="btn btn--ghost" id="pack-open" target="_blank" rel="noopener" href="#">Open full page ↗</a></div>
+          <iframe id="pack-frame" class="pack-frame" title="Decision pack preview"></iframe>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- CRED-style verdict reveal -->
+<div class="reveal" id="reveal" hidden>
+  <div class="reveal__grain"></div>
+  <div class="reveal__inner">
+    <span class="reveal__kicker">Pathway changed</span>
+    <div class="reveal__old" id="rv-old"></div>
+    <div class="reveal__new" id="rv-new"></div>
+    <p class="reveal__why" id="rv-why"></p>
+    <span class="reveal__hint">Click or press any key</span>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

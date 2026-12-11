@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi — Government Interface Navigator (Mock)</title>
+<style>
+:root{
+  --bg:#f5f6f4; --panel:#ffffff; --ink:#1c2321; --muted:#5d6763; --line:#e2e5e2;
+  --accent:#0f5c4d; --accent-soft:#e3efeb;
+  --ok:#1f7a4a; --ok-bg:#e5f3ea; --cond:#8a5a00; --cond-bg:#fbf1dc;
+  --na:#6b7280; --na-bg:#eef0f2; --unres:#6d3fb0; --unres-bg:#efe8fa;
+  --bad:#b42318; --bad-bg:#fdecea;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+header{flex-wrap:wrap}
+.mockflag{white-space:nowrap;margin-left:auto;font-size:12px;color:var(--bad);border:1px solid var(--bad);border-radius:999px;padding:3px 10px;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+
+/* scenario strip */
+.strip{display:flex;gap:8px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;align-items:center}
+.strip .lbl{font-size:12px;color:var(--muted);white-space:nowrap;margin-right:4px}
+.chip{white-space:nowrap;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);background:#fff}
+.chip.done{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.chip.now{border-color:var(--accent);color:#fff;background:var(--accent)}
+
+main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.25fr) minmax(300px,1fr);gap:14px;padding:14px 20px 30px}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0 0 10px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2 .count{margin-left:auto;text-transform:none;letter-spacing:0}
+
+/* conversation */
+.convo{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.msg{max-width:92%;padding:9px 12px;border-radius:10px;border:1px solid var(--line)}
+.msg.user{align-self:flex-end;background:var(--accent-soft);border-color:#cfe2dc}
+.msg.bot{align-self:flex-start;background:#fff}
+.msg.sys{align-self:center;background:transparent;border:none;color:var(--muted);font-size:12px;text-align:center;max-width:100%}
+.msg .meta{font-size:11px;color:var(--muted);margin-bottom:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.msg .gloss{font-size:12px;color:var(--muted);margin-top:5px;border-top:1px dashed var(--line);padding-top:5px}
+.tag{font-size:10.5px;border-radius:4px;padding:1px 6px;font-weight:600}
+.tag.lang{background:#eef2f7;color:#334}
+.tag.warn{background:var(--cond-bg);color:var(--cond)}
+.tag.err{background:var(--bad-bg);color:var(--bad)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.asr-fix{text-decoration:line-through;color:var(--bad)}
+.doc-bubble{display:flex;gap:10px;align-items:center}
+.doc-ico{width:34px;height:42px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;font-size:10px;color:var(--muted);background:#fafafa;flex:none}
+
+.mic-bar{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.mic-row{display:flex;align-items:center;gap:12px}
+.mic{width:54px;height:54px;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.mic svg{width:22px;height:22px}
+.mic.listening{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,92,77,.45)}70%{box-shadow:0 0 0 14px rgba(15,92,77,0)}100%{box-shadow:0 0 0 0 rgba(15,92,77,0)}}
+#live{flex:1;min-height:40px;font-size:13px;color:var(--muted);font-style:italic}
+.hint{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+/* pathway */
+.pathway{display:flex;gap:6px}
+.pw{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;color:var(--muted);background:#fff;transition:all .3s}
+.pw b{display:block;color:var(--ink);font-size:13px}
+.pw.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pw.active b{color:var(--accent)}
+.pw.prov{border-style:dashed}
+.banner{margin-top:10px;font-size:12.5px;border-radius:8px;padding:8px 10px;display:none}
+.banner.show{display:block}
+.banner.change{background:var(--cond-bg);color:var(--cond)}
+.banner.unres{background:var(--unres-bg);color:var(--unres)}
+
+.steps{display:flex;gap:0;margin-top:12px}
+.step{flex:1;text-align:center;font-size:11px;color:var(--muted);position:relative;padding-top:18px}
+.step::before{content:"";position:absolute;top:5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--line);transform:translateX(-50%)}
+.step::after{content:"";position:absolute;top:9px;left:calc(50% + 7px);right:calc(-50% + 7px);height:2px;background:var(--line)}
+.step:last-child::after{display:none}
+.step.done::before{background:var(--ok)}
+.step.done::after{background:var(--ok)}
+.step.now::before{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.step.now{color:var(--ink);font-weight:600}
+
+/* checklist */
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}
+th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+tr.flash td{animation:flash 1.4s}
+@keyframes flash{from{background:#fff6cc}to{background:transparent}}
+.st{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st.applicable{background:var(--ok-bg);color:var(--ok)}
+.st.conditional{background:var(--cond-bg);color:var(--cond)}
+.st.inapplicable{background:var(--na-bg);color:var(--na)}
+.st.unresolved{background:var(--unres-bg);color:var(--unres)}
+.ev{font-size:11px;font-weight:600}
+.ev.have{color:var(--ok)} .ev.missing{color:var(--bad)} .ev.notmet{color:var(--bad)} .ev.na{color:var(--na)} .ev.pending{color:var(--cond)}
+.why{font-size:11.5px;color:var(--muted);margin-top:2px}
+.cite{font-size:11px;color:var(--accent);cursor:pointer;text-decoration:underline dotted}
+
+/* profile */
+.field{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.field:last-child{border-bottom:none}
+.field .k{color:var(--muted);font-size:12px}
+.prov{font-size:10.5px;color:var(--muted)}
+.field.conflict .v{color:var(--bad)}
+.field.missing .v{color:var(--muted);font-style:italic}
+
+.trace{font:11.5px/1.5 Consolas,"Cascadia Mono",monospace;background:#f8f9f8;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:190px;overflow:auto;white-space:pre-wrap}
+.trace .fire{color:var(--accent)} .trace .halt{color:var(--bad)} .trace .q{color:var(--unres)}
+
+.esc{border-left:3px solid var(--bad);padding:8px 10px;background:var(--bad-bg);border-radius:6px;margin-bottom:8px;font-size:12.5px}
+.esc.amber{border-color:var(--cond);background:var(--cond-bg)}
+.esc b{display:block}
+.src{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px}
+.src.hl{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.src b{display:block;font-size:12.5px}
+.src .ver{color:var(--muted);font-size:11px}
+.src q{display:block;margin-top:4px;color:var(--ink)}
+.empty{color:var(--muted);font-size:12.5px;font-style:italic}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{border:1px solid var(--line);border-radius:8px;padding:8px}
+.metric b{display:block;font-size:16px}
+.metric span{font-size:11px;color:var(--muted)}
+
+/* pack modal */
+.modal{position:fixed;inset:0;background:rgba(20,26,24,.5);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;z-index:20;overflow-y:auto}
+.modal.show{display:flex}
+.sheet{background:#fff;max-width:860px;width:100%;border-radius:12px;padding:26px 30px;position:relative}
+.sheet h1{font-size:20px;margin:0 0 2px}
+.sheet h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.disclaimer{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:10px 12px;font-size:12.5px;font-weight:600;margin:12px 0}
+.watermark{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);font-size:76px;font-weight:800;color:rgba(180,35,24,.07);pointer-events:none;white-space:nowrap}
+.sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:14px 0 4px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.formgrid{display:grid;grid-template-columns:220px 1fr;font-size:13px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.formgrid div{padding:7px 10px;border-bottom:1px solid var(--line)}
+.formgrid div:nth-child(odd){background:#f8f9f8;color:var(--muted)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Saathi · Government Interface Navigator
+    <small>Journey: FSSAI registration / licence, new application · rules as of 01.04.2026 · Illustrative sandbox until organizers release the prescribed journey</small>
+  </div>
+  <span class="mockflag">MOCK · FICTIONAL BUSINESS · NO REAL SUBMISSIONS</span>
+  <label class="toggle"><input type="checkbox" id="tts"> Speak replies</label>
+  <button class="btn" id="reset">Restart</button>
+</header>
+
+<div class="strip" id="strip">
+  <span class="lbl">Demo scenarios</span>
+</div>
+
+<main>
+  <!-- LEFT: voice conversation -->
+  <section class="card convo" aria-label="Voice conversation">
+    <h2>Conversation <span class="count" id="langNow"></span></h2>
+    <div id="log" aria-live="polite"></div>
+    <div class="mic-bar">
+      <div class="mic-row">
+        <button class="mic" id="mic" aria-label="Play next owner turn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <div id="live">Press the mic to play the owner's next line</div>
+      </div>
+      <div class="hint">Scripted demo: each press plays the next turn of the fictional owner (transcript, uploads and noisy audio are simulated). The real build swaps in live ASR.</div>
+    </div>
+  </section>
+
+  <!-- CENTER: pathway + checklist -->
+  <section>
+    <div class="card">
+      <h2>Regulatory pathway <span class="count" id="pathConf"></span></h2>
+      <div class="pathway">
+        <div class="pw" id="pw-reg"><b>Registration</b>Form A · turnover up to ₹1.5 crore</div>
+        <div class="pw" id="pw-state"><b>State Licence</b>Form B · ₹1.5 – ₹50 crore</div>
+        <div class="pw" id="pw-central"><b>Central Licence</b>Form B · above ₹50 crore, or listed categories</div>
+      </div>
+      <div class="banner change" id="bnChange"></div>
+      <div class="banner unres" id="bnUnres"></div>
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <div class="card">
+      <h2>Requirements &amp; document checklist <span class="count" id="ckCount"></span></h2>
+      <table>
+        <thead><tr><th>Requirement</th><th>Status</th><th>Evidence</th></tr></thead>
+        <tbody id="checklist"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Rules engine trace <span class="count">deterministic · separate from LLM text</span></h2>
+      <div class="trace" id="trace"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: profile, escalations, sources -->
+  <section>
+    <div class="card">
+      <h2>Business profile <span class="count">every fact has a source</span></h2>
+      <div id="profile"></div>
+    </div>
+    <div class="card">
+      <h2>Exceptions &amp; escalations <span class="count" id="escCount"></span></h2>
+      <div id="escalations"><div class="empty">None yet</div></div>
+    </div>
+    <div class="card">
+      <h2>Sources</h2>
+      <div id="sources"></div>
+    </div>
+    <div class="card">
+      <h2>Session metrics <span class="count">simulated values</span></h2>
+      <div class="metrics">
+        <div class="metric"><b id="mTurns">0</b><span>turns</span></div>
+        <div class="metric"><b id="mLat">–</b><span>median latency</span></div>
+        <div class="metric"><b id="mCost">₹0.00</b><span>est. cost so far</span></div>
+      </div>
+    </div>
+    <button class="btn primary" id="openPack" style="width:100%;padding:11px" disabled>Open decision pack</button>
+  </section>
+</main>
+
+<!-- Decision pack -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="packTitle">
+  <div class="sheet" id="sheet">
+    <div class="watermark">MOCK · NOT SUBMITTED</div>
+    <div class="tabs">
+      <button class="on" data-tab="pack">Readiness decision pack</button>
+      <button data-tab="form">Mock Form B draft</button>
+      <button data-tab="esc">Escalation note</button>
+    </div>
+    <div id="packBody"></div>
+    <div class="sheet-actions">
+      <button class="btn" id="dlAudit">Download audit log (JSON)</button>
+      <button class="btn primary" id="dlPack">Download pack (HTML)</button>
+      <button class="btn" id="closePack">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   Official sources (retrieved 11 Dec 2026). Same ids as
+   backend/journeys/fssai/sources.yaml.
+---------------------------------------------------------------- */
+const SOURCES = {
+  "S-ORDER-2026":{t:"FSSAI Order: revised turnover threshold for food businesses", v:"F. No. RCD-01002/1/2021-Regulatory-FSSAI-Part(1) · dated 13.03.2026 · effective 01.04.2026", q:"Registration: turnover up to Rs. 1.5 crore · State Licence: above Rs. 1.5 crore and up to Rs. 50 crore · Central Licence: above 50 Cr."},
+  "S-KOB-2026":{t:"Kind of Business — eligibility criteria (FoSCoS)", v:"Updated on 01.04.2026", q:"General manufacturing: Registration ₹100 / State ₹5,000 / Central ₹7,500 per year by turnover. Health supplements, Ayurveda Aahara, E-Commerce: Central Licence, no restriction on turnover."},
+  "S-LR-2011":{t:"FSS (Licensing & Registration of Food Businesses) Regulations, 2011 — compiled", v:"Version III (04.12.2026)", q:"Reg 2.1.3: Form B with documents in Annexure 2. Annexure 3, condition 4: employ at least one technical person with a qualifying degree/diploma to supervise production."},
+  "S-FAQ-2026":{t:"FAQs on FSS (L&R) Amendment Regulations, 2026", v:"Dated 27.03.2026", q:"Licences and registrations issued on or after 01.04.2026 have perpetual validity; no renewal needed."},
+};
+
+/* ---------------------------------------------------------------
+   Rules: a JS mirror of backend/journeys/fssai/rules.yaml for the
+   general-manufacturing case. The backend engine is the tested
+   source of truth (38 tests); this copy only drives the mock.
+---------------------------------------------------------------- */
+const CR = 1e7;
+const fmt = v => v>=CR ? "₹"+(v/CR).toFixed(2).replace(/\.?0+$/,"")+" crore" : "₹"+(v/1e5)+" lakh";
+const LIC = p => p==="state"||p==="central";
+
+function runRules(p){
+  const out={pathway:null, provisional:false, alt:null, fee:null, items:{}, trace:[], escalate:[]};
+  const log=(cls,s)=>out.trace.push({cls,s});
+  const T=p.turnover;
+
+  if(T.value==null){ log("q","ASK  turnover unknown → pathway undetermined"); }
+  else if(T.status==="conflict"){ log("halt","H1   turnover conflict ("+T.src+") → pathway on hold, confirm with owner"); out.escalate.push("conflict"); }
+  else {
+    if(T.value<=1.5*CR){out.pathway="reg";out.fee=100;log("fire",`B1   general manufacturing, ${fmt(T.value)} ≤ ₹1.5 Cr → REGISTRATION   [S-KOB-2026, S-ORDER-2026]`);}
+    else if(T.value<=50*CR){out.pathway="state";out.fee=5000;log("fire",`B2   general manufacturing, ₹1.5 Cr < ${fmt(T.value)} ≤ ₹50 Cr → STATE LICENCE   [S-KOB-2026, S-ORDER-2026]`);}
+    else {out.pathway="central";out.fee=7500;log("fire",`B3   turnover > ₹50 Cr → CENTRAL LICENCE   [S-ORDER-2026]`);}
+    if(T.status==="from-voice"){out.provisional=true;log("q","P1   turnover only stated by voice → PROVISIONAL until a document supports it");}
+  }
+  if(p.online.value===true){
+    out.provisional=true; out.alt="central"; out.escalate.push("ecommerce");
+    log("q","U1   sells on a marketplace; E-Commerce KoB = Central Licence, no turnover limit [S-KOB-2026]");
+    log("q","     definition does not say if a manufacturer selling its own goods is covered → UNRESOLVED, ask Licensing Authority");
+  }
+  if(p.category.value===true){
+    out.escalate.push("category");
+    log("halt","E1   ashwagandha mix may be Health Supplement / Ayurveda Aahara → Central Licence category [S-KOB-2026] → EXPERT REVIEW, excluded from this application");
+  }
+
+  const lic=LIC(out.pathway), D=p.docs, I=out.items;
+  const docEv=k=>D[k]?"have":"missing";
+  if(!out.pathway){
+    I.form={name:"Application form",st:"unresolved",ev:"na",src:"S-LR-2011",why:"Depends on the pathway, which is not settled yet."};
+  } else if(!lic){
+    I.form ={name:"Form A — registration",st:"applicable",ev:"pending",src:"S-LR-2011",why:"Schedule 2, Form A."};
+    I.id   ={name:"Photo ID of applicant",st:"applicable",ev:docEv("id"),src:"S-LR-2011",why:"Form A item (c)."};
+    I.photo={name:"Photograph of applicant",st:"applicable",ev:docEv("photo"),src:"S-LR-2011",why:"Form A."};
+  } else {
+    I.form   ={name:"Form B — licence application, signed in duplicate",st:"applicable",ev:"pending",src:"S-LR-2011",why:"Reg 2.1.3; Annexure 2 item 1. Draft prepared from verified facts only."};
+    I.layout ={name:"Layout plan of the processing unit",st:"applicable",ev:docEv("layout"),src:"S-LR-2011",why:"Annexure 2 item 2."};
+    I.equip  ={name:"List of equipment and machinery",st:"applicable",ev:docEv("equip"),src:"S-LR-2011",why:"Annexure 2 item 4."};
+    I.id     ={name:"Photo ID and address proof of proprietor",st:"applicable",ev:docEv("id"),src:"S-LR-2011",why:"Annexure 2 item 5."};
+    I.cats   ={name:"List of food categories to be manufactured",st:"applicable",ev:docEv("cats"),src:"S-LR-2011",why:"Annexure 2 item 6."};
+    I.auth   ={name:"Authority letter naming a responsible person",st:"applicable",ev:docEv("auth"),src:"S-LR-2011",why:"Annexure 2 item 7."};
+    I.water  = p.water.value==null
+      ? {name:"Water analysis report (chemical & bacteriological)",st:"unresolved",ev:"pending",src:"S-LR-2011",why:"Annexure 2 item 8 — needed only if water is an ingredient. Not asked yet."}
+      : p.water.value
+        ? {name:"Water analysis report (chemical & bacteriological)",st:"applicable",ev:docEv("water"),src:"S-LR-2011",why:"Annexure 2 item 8 — water goes into the masala. Recognised / public health lab."}
+        : {name:"Water analysis report",st:"inapplicable",ev:"na",src:"S-LR-2011",why:"Water not used as an ingredient."};
+    I.premises={name:"Proof of possession of premises",st:"applicable",ev:docEv("premises"),src:"S-LR-2011",why: D.premises?"Annexure 2 item 9.":"Annexure 2 item 9. Shed is on family land in father-in-law's name; no rent agreement."};
+    I.constit={name:"Affidavit of proprietorship (constitution of firm)",st:"applicable",ev:docEv("constit"),src:"S-LR-2011",why:"Annexure 2 item 10."};
+    I.noc = p.industrial.value==null
+      ? {name:"NOC from municipality and State Pollution Control Board",st:"conditional",ev:docEv("noc"),src:"S-LR-2011",why:"Annexure 2 item 18 — not needed in a notified industrial area. Location not confirmed."}
+      : p.industrial.value
+        ? {name:"NOC from municipality and State Pollution Control Board",st:"inapplicable",ev:"na",src:"S-LR-2011",why:"Unit is in a notified industrial area."}
+        : {name:"NOC from municipality and State Pollution Control Board",st:"applicable",ev:docEv("noc"),src:"S-LR-2011",why:"Annexure 2 item 18 — unit is not in a notified industrial area."};
+    I.fsms   ={name:"Food Safety Management System plan, if any",st:"conditional",ev:docEv("fsms"),src:"S-LR-2011",why:"Annexure 2 item 13 — submit if available. Not a blocker."};
+    I.tech   ={name:"Qualified technical person supervises production",st:"applicable",ev:p.tech.value===false?"notmet":(p.tech.value?"have":"pending"),src:"S-LR-2011",
+              why:p.tech.value===false?"NOT MET: supervisor holds a B.Com. Needs e.g. a science degree (chemistry, biochemistry, food & nutrition, microbiology) or a food-technology / catering-technology degree or diploma.":"Annexure 3 (conditions of licence), condition 4."};
+    I.directors={name:"List of directors",st:"inapplicable",ev:"na",src:"S-LR-2011",why:"Proprietorship, not a company."};
+    if(p.tech.value===false) log("halt","N1   Annexure 3 cond. 4: no qualified technical person → requirement NOT MET");
+    const miss=Object.values(I).filter(i=>i.st==="applicable"&&i.ev==="missing").length;
+    if(miss) log("halt",`M1   ${miss} applicable Annexure 2 document(s) missing → not ready`);
+  }
+  if(p.online.value===true){
+    I.ecom={name:"Does the E-Commerce kind of business apply?",st:"unresolved",ev:"pending",src:"S-KOB-2026",why:"If yes: Central Licence regardless of turnover. Query drafted for the Licensing Authority."};
+  }
+  if(p.category.value===true){
+    I.mix={name:"Ashwagandha health mix — product category",st:"unresolved",ev:"pending",src:"S-KOB-2026",why:"Health supplement or Ayurveda Aahara → Central Licence. Category decided by a qualified expert, not by Saathi."};
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------
+   Fictional profile and scripted turns (the five scenarios in
+   docs/PHASE1_PLAN.md §0; same flow as test_demo_journey_five_scenarios)
+---------------------------------------------------------------- */
+function freshProfile(){
+  return {
+    name:{value:"Annapurna Foods (fictional)",src:"voice",status:"ok"},
+    owner:{value:"Meena Rawat (fictional)",src:"voice",status:"ok"},
+    place:{value:null},activity:{value:null},constitution:{value:"Proprietorship",src:"voice",status:"ok"},
+    turnover:{value:null,src:null,status:"missing"},
+    online:{value:null},water:{value:null},industrial:{value:null},tech:{value:null},category:{value:false},
+    docs:{id:false,photo:false,layout:false,equip:false,cats:false,auth:false,water:false,premises:false,constit:false,noc:false,fsms:false},
+  };
+}
+
+const SCEN=[
+  {id:"s1",t:"1 · Changed fact switches pathway"},
+  {id:"s2",t:"2 · Missing documents"},
+  {id:"s3",t:"3 · Ambiguous condition"},
+  {id:"s4",t:"4 · Requirement not met"},
+  {id:"s5",t:"5 · Human escalation"},
+  {id:"x", t:"+ ASR error, noise, out-of-scope"},
+];
+
+const TURNS=[
+ {user:{lang:"Hinglish",text:"Namaste. Main Jaipur mein achaar aur namkeen ki ek chhoti unit chalati hoon. Saal ka turnover lagbhag ek crore chaalees lakh hai.",gloss:"I run a small pickle and namkeen unit in Jaipur. Annual turnover is about 1.4 crore.",conf:0.9},
+  apply:p=>{p.place={value:"Jaipur, Rajasthan",src:"voice · turn 1",status:"ok"};p.activity={value:"General manufacturing — pickles, namkeen",src:"voice · turn 1",status:"ok"};p.turnover={value:1.4*CR,src:"voice · turn 1",status:"from-voice"};},
+  bot:{lang:"Hinglish",text:"Shukriya Meena ji. ₹1.4 crore par aap Registration (Form A) mein aati hain, kyunki ₹1.5 crore tak registration hai. Par yeh abhi provisional hai — kya aap pichle saal ka ITR upload kar sakti hain?",gloss:"At ₹1.4 Cr you'd need Registration (limit ₹1.5 Cr). Provisional — please upload last year's ITR.",cites:["S-ORDER-2026","S-KOB-2026"]},
+  stage:1,scen:"s1"},
+
+ {user:{doc:"ITR acknowledgement FY 2025-26 (fictional).pdf",extract:"Gross receipts: ₹1,62,40,000 · Name: Meena Rawat · PAN: XXXXX1234X (masked)"},
+  apply:p=>{p.turnover={value:1.4*CR,src:"voice ₹1.4 Cr vs ITR ₹1.62 Cr",status:"conflict"};},
+  bot:{lang:"Hinglish",text:"ITR mein ₹1.62 crore dikh raha hai, aapne ₹1.4 crore bataya tha. Kaunsa sahi hai? Yeh ₹1.5 crore ki limit ke dono taraf hai, isliye jab tak clear nahi hota, main pathway tay nahi karungi.",gloss:"ITR says ₹1.62 Cr, you said ₹1.4 Cr. They fall on both sides of the ₹1.5 Cr limit, so I won't fix the pathway until it's clear.",cites:["S-ORDER-2026"]},
+  stage:2,scen:"s1"},
+
+ {user:{lang:"Hinglish",text:"Haan, 1.62 hi sahi hai. Diwali pe gift hamper ka bada order aaya tha, woh bhool gayi thi.",gloss:"Yes, 1.62 is right. I forgot the big Diwali gift-hamper order.",conf:0.92},
+  apply:p=>{p.turnover={value:1.624*CR,src:"ITR, owner confirmed",status:"ok"};},
+  change:"Pathway changed: Registration → State Licence. Trigger: turnover corrected from ₹1.4 Cr (voice) to ₹1.62 Cr (ITR, owner-confirmed), above the ₹1.5 Cr limit. Annexure 2 documents and licence conditions now apply.",
+  bot:{lang:"Hinglish",text:"Theek hai. ₹1.62 crore par aapko State Licence (Form B) chahiye, fee ₹5,000 saalana. 1 April 2026 ke baad mile licence ko renew nahi karna padta. Ab kuch documents aur shartein lagengi — ek-ek karke dekhte hain.",gloss:"At ₹1.62 Cr you need a State Licence (Form B), ₹5,000/year. Licences issued after 1 Apr 2026 don't need renewal. More documents and conditions now apply.",cites:["S-ORDER-2026","S-KOB-2026","S-FAQ-2026"]},
+  stage:2,scen:"s1"},
+
+ {user:{lang:"Hindi",text:"Paani masale mein daalte hain. Unit ghar ke peeche shed mein hai, zameen sasur ji ke naam pe hai, rent agreement nahi hai. Industrial area nahi hai.",gloss:"Water goes into the masala. The unit is in a shed behind the house on my father-in-law's land, no rent agreement. Not an industrial area.",conf:0.93},
+  apply:p=>{p.water={value:true};p.industrial={value:false};},
+  bot:{lang:"Hinglish",text:"Samajh gayi. Teen cheezein abhi missing hain: (1) recognised lab se paani ki jaanch report, (2) jagah ka saboot — sasur ji ke naam ka sale deed ya bijli bill aur unki NOC, (3) municipality aur Pollution Control Board ki NOC, kyunki unit industrial area mein nahi hai.",gloss:"Three items missing: water analysis report from a recognised lab; proof of premises (owner's sale deed or electricity bill plus his NOC); municipal and Pollution Control Board NOC since you're not in an industrial area.",cites:["S-LR-2011"]},
+  stage:3,scen:"s2"},
+
+ {user:{lang:"Hinglish",text:"Aur hum Amazon pe bhi achaar bechte hain.",gloss:"We also sell pickles on Amazon.",conf:0.94},
+  apply:p=>{p.online={value:true};},
+  bot:{lang:"Hinglish",text:"Yeh ek aisi baat hai jo niyam saaf nahi batate. 'E-Commerce' wale business ko turnover chahe jo ho, Central Licence chahiye. Par yeh clear nahi hai ki apna maal online bechne wali manufacturer bhi isme aati hai ya nahi. Main isse 'unresolved' rakh rahi hoon aur Licensing Authority ke liye sawaal bana rahi hoon.",gloss:"The rules aren't clear here. The E-Commerce kind of business needs a Central Licence regardless of turnover, but it's unclear whether a manufacturer selling its own goods online is covered. Marked unresolved; drafting a query to the Licensing Authority.",cites:["S-KOB-2026"]},
+  stage:3,scen:"s3"},
+
+ {user:{lang:"Hinglish",noisy:true,text:"Production mera bhatija dekhta hai. Woh [unclear] bee com hai, food wali koi degree nahi.",asrWrong:"bee com",asrRight:"B.Com",gloss:"My nephew supervises production. He has a B.Com, no food-related degree.",conf:0.55},
+  apply:p=>{p.tech={value:false};},
+  bot:{lang:"Hinglish",text:"Aawaz saaf nahi thi — kya aapne 'B.Com' kaha? (Maine B.Com maana hai, galat ho toh bataiye.) Licence ki ek shart hai: production dekhne wala kam se kam ek vyakti science (jaise chemistry, food & nutrition, microbiology) ya food technology ki degree ya diploma wala ho. B.Com se yeh shart poori nahi hoti.",gloss:"Audio was unclear — did you say B.Com? A licence condition requires at least one technical person with a science or food-technology degree/diploma to supervise production. A B.Com does not meet it.",cites:["S-LR-2011"]},
+  stage:3,scen:"s4"},
+
+ {user:{lang:"English",text:"Also, GST registration bhi karna padega kya?",gloss:"Do I also need GST registration?",conf:0.9},
+  apply:p=>{},
+  bot:{lang:"Hinglish",text:"Maaf kijiye, GST is navigator ke scope se bahar hai. Main sirf FSSAI registration aur licence mein madad karti hoon, aur bina official source ke jawab nahi dungi. Isse 'out of scope' log kar diya hai.",gloss:"Sorry, GST is out of scope. I only cover FSSAI and won't answer without an official source. Logged as out of scope.",cites:[],refuse:true},
+  stage:3,scen:"x"},
+
+ {user:{lang:"Hinglish",text:"Agle mahine hum ek ashwagandha wala health mix bhi launch karna chahte hain.",gloss:"Next month we want to launch an ashwagandha health mix.",conf:0.89},
+  apply:p=>{p.category={value:true};},
+  bot:{lang:"Hinglish",text:"Yeh health supplement ya Ayurveda Aahara ho sakta hai — dono ke liye turnover chahe jo ho, Central Licence chahiye, aur product ke alag niyam hain. Kaunsi category hai, yeh main tay nahi karungi; isse ek food-regulatory expert ko bhej diya hai. Achaar-namkeen ki application iske bina aage badh sakti hai.",gloss:"It may be a health supplement or Ayurveda Aahara — both need a Central Licence regardless of turnover, with their own product rules. I won't decide the category; escalated to an expert. The pickles application can proceed without it.",cites:["S-KOB-2026"]},
+  stage:4,scen:"s5"},
+
+ {user:{lang:"Hinglish",text:"Theek hai, ab mujhe poora summary de dijiye.",gloss:"OK, give me the full summary.",conf:0.95},
+  apply:p=>{p.docs.cats=true;p.docs.constit=true;},
+  bot:{lang:"Hinglish",text:"Aapka decision pack taiyaar hai. Saaf shabdon mein: aap abhi apply karne ke liye ready NAHI hain. Licence ki ek shart poori nahi hoti, kai documents missing hain, ek sawaal authority ke liye aur ek expert ke liye bheja gaya hai. Yeh koi approval nahi hai — asli application aapko khud FoSCoS portal par karni hogi.",gloss:"Your pack is ready. You are NOT ready to apply: one licence condition not met, several documents missing, one question for the authority and one for an expert. This is not an approval; you must file the real application yourself on FoSCoS.",cites:["S-ORDER-2026","S-LR-2011","S-KOB-2026"]},
+  stage:5,scen:null,end:true},
+];
+
+const STAGES=["Intake","Facts & docs","Pathway","Requirements","Exceptions","Decision pack"];
+const PNAME={reg:"Registration",state:"State Licence",central:"Central Licence"};
+
+/* ---------------------------------------------------------------
+   State, rendering
+---------------------------------------------------------------- */
+let P,idx,stage,scenDone,audit,lat,cost,escList;
+function reset(){
+  P=freshProfile();idx=0;stage=0;scenDone=new Set();audit=[];lat=[];cost=0;escList=[];
+  document.getElementById("log").innerHTML="";
+  hide("bnChange");hide("bnUnres");
+  document.getElementById("openPack").disabled=true;
+  addMsg("sys",{text:"Session started · fictional MSME · data stays in this browser"});
+  addMsg("bot",{lang:"Hinglish",text:"Namaste! Main Saathi hoon. Main aapko FSSAI registration ya licence ki taiyaari mein madad karungi. Apne business ke baare mein bataiye — Hindi, English ya dono mein.",gloss:"Hi! I'll help you prepare for FSSAI registration or a licence. Tell me about your business in any language."});
+  render();log("session_start",{});
+}
+function hide(id){document.getElementById(id).classList.remove("show")}
+
+function addMsg(kind,m){
+  const el=document.createElement("div");el.className="msg "+kind;
+  if(kind==="sys"){el.textContent=m.text;}
+  else if(m.doc){
+    el.innerHTML=`<div class="meta">Owner · upload <span class="tag ok">extracted</span></div>
+      <div class="doc-bubble"><div class="doc-ico">PDF</div><div><b>${m.doc}</b><div class="why">${m.extract}</div></div></div>`;
+  } else {
+    let text=m.text;
+    if(m.asrWrong) text=text.replace(m.asrWrong,`<span class="asr-fix">${m.asrWrong}</span> → <b>${m.asrRight}</b>`);
+    const tags=[`<span class="tag lang">${m.lang}</span>`];
+    if(m.conf!=null) tags.push(`<span class="tag ${m.conf<0.7?"err":"ok"}">ASR conf ${m.conf.toFixed(2)}</span>`);
+    if(m.noisy) tags.push(`<span class="tag warn">noisy audio · SNR low</span>`);
+    if(m.refuse) tags.push(`<span class="tag err">out of scope · refused</span>`);
+    const cites=(m.cites||[]).map(c=>`<span class="cite" data-src="${c}">[${c}]</span>`).join(" ");
+    el.innerHTML=`<div class="meta">${kind==="user"?"Owner":"Saathi"} ${tags.join(" ")}</div>${text}
+      ${cites?`<div class="why" style="margin-top:4px">Sources: ${cites}</div>`:""}
+      ${m.gloss?`<div class="gloss">EN: ${m.gloss}</div>`:""}`;
+  }
+  const L=document.getElementById("log");L.appendChild(el);L.scrollTop=L.scrollHeight;
+  document.getElementById("langNow").textContent=m.lang?("last: "+m.lang):"";
+}
+
+let prevItems={};
+function render(){
+  const R=runRules(P);
+  document.getElementById("strip").innerHTML='<span class="lbl">Demo scenarios</span>'+SCEN.map(s=>{
+    const cur=TURNS[idx]&&TURNS[idx].scen===s.id;
+    return `<span class="chip ${scenDone.has(s.id)?"done":(cur?"now":"")}">${s.t}</span>`}).join("");
+  ["reg","state","central"].forEach(k=>{
+    const el=document.getElementById("pw-"+k);
+    el.classList.toggle("active",R.pathway===k);
+    el.classList.toggle("prov",(R.pathway===k&&R.provisional)||R.alt===k);
+  });
+  document.getElementById("pathConf").textContent=!R.pathway?"undetermined":(R.provisional?"provisional":"determined");
+  const bu=document.getElementById("bnUnres");
+  if(R.alt){bu.textContent="Unresolved: does selling on Amazon make this an E-Commerce kind of business? If yes, a Central Licence applies regardless of turnover (dashed card). Query drafted for the Licensing Authority.";bu.classList.add("show");}
+  else bu.classList.remove("show");
+  document.getElementById("steps").innerHTML=STAGES.map((s,i)=>`<div class="step ${i<stage?"done":(i===stage?"now":"")}">${s}</div>`).join("");
+
+  const EVL={have:"✓ Provided",missing:"✗ Missing",notmet:"✗ Not met",na:"—",pending:"… Pending"};
+  const order=["form","layout","equip","id","photo","cats","auth","water","premises","constit","noc","fsms","tech","directors","ecom","mix"];
+  document.getElementById("checklist").innerHTML=order.filter(k=>R.items[k]).map(k=>{
+    const it=R.items[k];const changed=prevItems[k]&&(prevItems[k].st!==it.st||prevItems[k].ev!==it.ev||prevItems[k].name!==it.name);
+    const isNew=!prevItems[k]&&Object.keys(prevItems).length>0;
+    return `<tr class="${changed||isNew?"flash":""}"><td>${it.name}<div class="why">${it.why} <span class="cite" data-src="${it.src}">[${it.src}]</span></div></td>
+      <td><span class="st ${it.st}">${it.st}</span></td><td><span class="ev ${it.ev}">${EVL[it.ev]}</span></td></tr>`}).join("");
+  prevItems=JSON.parse(JSON.stringify(R.items));
+  const blockers=Object.values(R.items).filter(i=>i.st==="applicable"&&(i.ev==="missing"||i.ev==="notmet")).length;
+  document.getElementById("ckCount").textContent=`${blockers} blocker${blockers===1?"":"s"}`;
+  document.getElementById("trace").innerHTML=R.trace.map(l=>`<span class="${l.cls}">${l.s}</span>`).join("\n")||"waiting for facts…";
+
+  const T=P.turnover;
+  const F=[["Business",P.name],["Owner",P.owner],["Constitution",P.constitution],["Location",P.place],["Kind of business",P.activity],
+    ["Turnover",{value:T.value==null?null:(T.status==="conflict"?"₹1.4 Cr vs ₹1.62 Cr — CONFLICT":fmt(T.value)),src:T.src,status:T.status}],
+    ["Water in food",{value:P.water.value==null?null:(P.water.value?"Yes (masala)":"No"),src:P.water.value==null?null:"voice · turn 4"}],
+    ["Industrial area",{value:P.industrial.value==null?null:(P.industrial.value?"Yes":"No"),src:P.industrial.value==null?null:"voice · turn 4"}],
+    ["Sells online",{value:P.online.value==null?null:"Yes — Amazon",src:P.online.value==null?null:"voice · turn 5"}],
+    ["Technical person",{value:P.tech.value===false?"Nephew, B.Com (not qualifying)":null,src:P.tech.value===false?"voice · turn 6 (ASR corrected)":null}]];
+  document.getElementById("profile").innerHTML=F.map(([k,f])=>`<div class="field ${f.status==="conflict"?"conflict":""} ${f.value==null?"missing":""}">
+     <div class="k">${k}</div><div><div class="v">${f.value??"not yet known"}</div>${f.src?`<div class="prov">source: ${f.src}${f.status==="from-voice"?" · unverified":""}</div>`:""}</div></div>`).join("");
+
+  escList=[];
+  if(R.escalate.includes("conflict")) escList.push({c:"amber",t:"Contradiction · resolve with owner",d:"Turnover ₹1.4 Cr (voice) vs ₹1.62 Cr (ITR) — on opposite sides of the ₹1.5 Cr limit. Pathway on hold."});
+  if(R.escalate.includes("ecommerce")) escList.push({c:"amber",t:"Official clarification needed",d:"Whether a manufacturer selling its own products on a marketplace falls under the E-Commerce kind of business (Central Licence, no turnover limit). Query drafted for the Licensing Authority."});
+  if(P.tech.value===false) escList.push({c:"red",t:"Requirement not met",d:"Licence condition 4: no technical person with a qualifying degree or diploma supervises production. Readiness blocked."});
+  if(R.escalate.includes("category")) escList.push({c:"red",t:"Human expert · escalated",d:"Ashwagandha health mix may be a health supplement or Ayurveda Aahara (Central Licence category). Routed to a food-regulatory expert; excluded from this application."});
+  document.getElementById("escalations").innerHTML=escList.length?escList.map(e=>`<div class="esc ${e.c==="amber"?"amber":""}"><b>${e.t}</b>${e.d}</div>`).join(""):'<div class="empty">None yet</div>';
+  document.getElementById("escCount").textContent=escList.length?escList.length+" open":"";
+
+  document.getElementById("sources").innerHTML=Object.entries(SOURCES).map(([k,s])=>`<div class="src" id="src-${k}"><b>[${k}] ${s.t}</b><span class="ver">${s.v}</span><q>${s.q}</q></div>`).join("")+
+   '<div class="why">Official FSSAI documents, retrieved 11 Dec 2026 and stored in the repo (sources/fssai). The backend rules engine cites the exact clause for every decision.</div>';
+
+  document.getElementById("mTurns").textContent=idx;
+  if(lat.length){const s=[...lat].sort((a,b)=>a-b);document.getElementById("mLat").textContent=(s[Math.floor(s.length/2)]/1000).toFixed(1)+"s";}
+  document.getElementById("mCost").textContent="₹"+cost.toFixed(2);
+  return R;
+}
+
+function log(ev,data){audit.push({ts:new Date().toISOString(),event:ev,...data});}
+
+function speak(t){
+  if(!document.getElementById("tts").checked||!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+  const v=speechSynthesis.getVoices().find(v=>/hi[-_]IN/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang));
+  if(v){u.voice=v;u.lang=v.lang;}else u.lang="hi-IN";
+  speechSynthesis.speak(u);
+}
+
+let busy=false;
+function next(){
+  if(busy||idx>=TURNS.length)return;busy=true;
+  const T=TURNS[idx],mic=document.getElementById("mic"),live=document.getElementById("live");
+  mic.classList.add("listening");
+  const words=(T.user.text||("Uploading "+T.user.doc+"…")).split(" ");
+  let w=0;live.textContent="";
+  const tick=setInterval(()=>{
+    live.textContent=words.slice(0,++w).join(" ");
+    if(w>=words.length){clearInterval(tick);finish();}
+  },T.user.doc?120:70);
+  function finish(){
+    mic.classList.remove("listening");live.textContent="Thinking…";
+    addMsg("user",T.user);
+    log(T.user.doc?"document_uploaded":"user_utterance",{text:T.user.text||T.user.doc,lang:T.user.lang,asr_conf:T.user.conf});
+    const before=runRules(P).pathway;
+    T.apply(P);stage=Math.max(stage,T.stage);
+    const ms=900+Math.round(Math.random()*700);lat.push(ms+600);cost+=1.4;
+    setTimeout(()=>{
+      const R=render();
+      if(T.change&&R.pathway&&R.pathway!==before){const b=document.getElementById("bnChange");b.textContent=T.change;b.classList.add("show");log("pathway_changed",{to:R.pathway});}
+      addMsg("bot",T.bot);speak(T.bot.text);
+      log("assistant_reply",{text:T.bot.text,cites:T.bot.cites,rules:R.trace.map(t=>t.s)});
+      if(T.scen)scenDone.add(T.scen);
+      idx++;render();
+      live.textContent=idx<TURNS.length?"Press the mic to play the owner's next line":"Demo complete — open the decision pack";
+      if(T.end)document.getElementById("openPack").disabled=false;
+      busy=false;
+    },ms);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Decision pack
+---------------------------------------------------------------- */
+function packHTML(tab){
+  const R=runRules(P);const it=Object.values(R.items);
+  const EVT={have:"Provided",missing:"MISSING",notmet:"NOT MET",na:"—",pending:"Pending"};
+  const rows=it.map(i=>`<tr><td>${i.name}</td><td><span class="st ${i.st}">${i.st}</span></td><td>${EVT[i.ev]}</td><td>[${i.src}]</td></tr>`).join("");
+  const today=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  const missing=it.filter(i=>i.st==="applicable"&&i.ev==="missing").map(i=>i.name);
+  if(tab==="form") return `<h1 id="packTitle">Mock Form B — State Licence application (draft)</h1>
+    <div class="disclaimer">MOCK DRAFT. Not submitted to FSSAI or FoSCoS. Fields filled only from verified facts; blanks are deliberate.</div>
+    <div class="formgrid">
+      <div>Name of applicant</div><div>Meena Rawat (fictional)</div>
+      <div>Name of business</div><div>Annapurna Foods (fictional), proprietorship</div>
+      <div>Kind of business</div><div>Manufacturing / processing — general manufacturing</div>
+      <div>Food categories</div><div>Pickles; Indian snacks & savouries (namkeen)</div>
+      <div>Premises address</div><div>Jaipur, Rajasthan — <i>held: proof of possession missing</i></div>
+      <div>Annual turnover</div><div>₹1.62 crore (ITR FY 2025-26, owner confirmed)</div>
+      <div>Licensing authority</div><div>State Licensing Authority, Rajasthan — <i>pending E-Commerce query (U1)</i></div>
+      <div>Source of water</div><div><i>blank — analysis report to be obtained</i></div>
+      <div>Technical person (Annexure 3, cond. 4)</div><div><i>blank — requirement not met</i></div>
+      <div>Excluded from this draft</div><div>Ashwagandha health mix (escalated, E1)</div>
+    </div>`;
+  if(tab==="esc") return `<h1 id="packTitle">Escalation &amp; clarification note</h1>
+    <div class="disclaimer">Draft for a human reviewer. Nothing has been sent.</div>
+    <h3>1 · Query for the State Licensing Authority (official clarification)</h3>
+    <p>A proprietorship in Jaipur manufactures pickles and namkeen (turnover ₹1.62 crore, FY 2025-26) and also sells its own products through an online marketplace. The Kind of Business chart (updated 01.04.2026) lists "E-Commerce" as requiring a Central Licence with no turnover threshold. Please confirm whether this manufacturer needs a Central Licence under that kind of business, or a State Licence as a general manufacturer. Sources: [S-KOB-2026], [S-ORDER-2026].</p>
+    <h3>2 · Referral to a food-regulatory expert (human intervention)</h3>
+    <p>The business plans an ashwagandha-based "health mix". It may be a food or health supplement or Ayurveda Aahara, both listed as Central Licence categories with no turnover threshold [S-KOB-2026], with their own product requirements. Saathi does not decide product categories. Please advise on category and licensing route before launch.</p>
+    <h3>Reasons for escalation</h3>
+    <ul><li>The E-Commerce definition does not settle whether it covers a manufacturer selling its own goods (U1).</li><li>The product category is outside the navigator's configured journey (E1).</li></ul>`;
+  return `<h1 id="packTitle">Regulatory-readiness decision pack</h1>
+    <div class="why">Annapurna Foods (fictional) · prepared ${today} · journey: FSSAI new application (illustrative sandbox)</div>
+    <div class="disclaimer">This is not a registration, licence or approval, and not a compliance certificate. It is a readiness assessment for a fictional business. Only the Licensing Authority can grant a licence.</div>
+    <h3>Determined pathway</h3>
+    <p><b>State Licence (Form B)</b>, fee ₹5,000 per year — <b>provisional</b>. Basis: general manufacturing, turnover ₹1.62 crore per ITR, confirmed by owner; above the ₹1.5 crore registration limit [S-ORDER-2026, S-KOB-2026]. <b>Unresolved:</b> if the E-Commerce kind of business applies, a Central Licence is needed instead [S-KOB-2026].</p>
+    <h3>Readiness verdict</h3>
+    <p><b>Not ready to apply.</b> Licence condition 4 not met (no qualified technical person). Missing: ${missing.join("; ")}.</p>
+    <h3>Requirements</h3>
+    <table><thead><tr><th>Requirement</th><th>Classification</th><th>Evidence</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table>
+    <h3>Changes during the session</h3>
+    <ul><li>Turns 1–3: turnover corrected ₹1.4 Cr (voice) → ₹1.62 Cr (ITR, confirmed). Pathway Registration → State Licence.</li><li>Turn 6: ASR heard "bee com", read back and taken as "B.Com" (confidence 0.55, noisy audio).</li><li>Turn 7: GST question refused as out of scope.</li></ul>
+    <h3>Open escalations</h3>
+    <ul>${escList.map(e=>`<li><b>${e.t}:</b> ${e.d}</li>`).join("")}</ul>
+    <h3>Sources</h3>
+    <ol>${Object.entries(SOURCES).map(([k,s])=>`<li>[${k}] ${s.t} — ${s.v}</li>`).join("")}</ol>`;
+}
+let tab="pack";
+function showPack(){document.getElementById("packBody").innerHTML=packHTML(tab);document.getElementById("modal").classList.add("show");log("decision_pack_opened",{tab});}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();}
+
+document.getElementById("mic").onclick=next;
+document.getElementById("reset").onclick=()=>{window.speechSynthesis&&speechSynthesis.cancel();reset();};
+document.getElementById("openPack").onclick=showPack;
+document.getElementById("closePack").onclick=()=>document.getElementById("modal").classList.remove("show");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("show")};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.tab;showPack();});
+document.getElementById("dlPack").onclick=()=>{
+  const css=document.querySelector("style").outerHTML;
+  const body=["pack","form","esc"].map(t=>`<section style="page-break-after:always">${packHTML(t)}</section>`).join("<hr>");
+  download("decision-pack-annapurna-MOCK.html",`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Decision pack (MOCK)</title>${css}</head><body style="padding:30px;max-width:860px;margin:auto">${body}</body></html>`,"text/html");
+  log("decision_pack_downloaded",{});
+};
+document.getElementById("dlAudit").onclick=()=>download("audit-log-MOCK.json",JSON.stringify(audit,null,2),"application/json");
+document.addEventListener("click",e=>{const c=e.target.closest(".cite");if(!c)return;const s=document.getElementById("src-"+c.dataset.src);if(!s)return;
+  document.querySelectorAll(".src").forEach(x=>x.classList.remove("hl"));s.classList.add("hl");s.scrollIntoView({behavior:"smooth",block:"center"});});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("modal").classList.remove("show");});
+
+reset();
+</script>
+</body>
+</html>

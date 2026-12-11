@@ -1,0 +1,38 @@
+# Official sources for the FSSAI journey pack.
+# Every rule in rules.yaml cites one of these ids plus a clause.
+# Local copies live in /sources/fssai. Retrieved 2026-12-11.
+
+S-ORDER-2026:
+  title: "Order: Implementation of revised turnover threshold for food businesses under FSS (Licensing and Registration of Food Businesses) Regulations, 2011"
+  issuer: FSSAI, Regulatory Compliance Division
+  reference: "F. No. RCD-01002/1/2021-Regulatory-FSSAI-Part(1) [Comp. No. 4550]"
+  dated: 2026-03-13
+  effective: 2026-04-01
+  url: "https://www.fssai.gov.in/upload/advisories/2026/03/69b4054bb6cd6Order dated 13thMarch2026_Revised Turnover threshold.pdf"
+  local: sources/fssai/2026-03-13_order_revised_turnover_threshold.pdf
+  key_text: "Registration: Turnover up to Rs. 1.5 crore; State License: above Rs. 1.5 crore and up to Rs. 50 crore; Central License: above 50 Cr. Supersedes all earlier turnover thresholds."
+
+S-FAQ-2026:
+  title: "FAQs on FSS (Licensing and Registration of Food Businesses) Amendment Regulations, 2026"
+  issuer: FSSAI, Regulatory Compliance Division
+  reference: "RCD-01002/1/2021-Regulatory-FSSAI-Part(1), I/36705/2026"
+  dated: 2026-03-27
+  url: "https://www.fssai.gov.in/upload/advisories/2026/03/69c6a23234827order_27032026.pdf"
+  local: sources/fssai/2026-03-27_faqs_LR_amendment_2026.pdf
+  key_text: "Amendment Regulations notified 10.03.2026: perpetual validity, deemed registration of street vendors, risk-based inspection, revised thresholds effective 01.04.2026 for new applications."
+
+S-KOB-2026:
+  title: "Kind of Business — eligibility criteria for Registration / State / Central Licence"
+  issuer: FSSAI (FoSCoS)
+  version: "Updated on 01.04.2026"
+  url: "https://foscos.fssai.gov.in/assets/docs/Revised_2ndApril2026KindofBusinessEligibility.pdf"
+  local: sources/fssai/2026-04-01_kind_of_business_eligibility.pdf
+  key_text: "Turnover bands and fees per kind of business; categories needing Central Licence with no turnover threshold (health supplements, proprietary food, Ayurveda Aahara, e-commerce, importer…); caterers: State Licence up to 50 Cr."
+
+S-LR-2011:
+  title: "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011 — compiled"
+  issuer: FSSAI
+  version: "Version III (04.12.2026)"
+  url: "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Licensing_Registration_Version_III_04_12_2026.pdf"
+  local: sources/fssai/2026-12-04_LR_regulations_2011_compiled_v3.pdf
+  key_text: "Reg 1.2.1(4) petty FBO definition (excludes caterers); Reg 2.1.3 Form B + Annexure 2 documents; Schedule 1 item IX (two or more states → Central); Schedule 2 Form A / Form B; Annexure 3 conditions of licence."

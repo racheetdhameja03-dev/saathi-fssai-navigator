@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi — voice-first FSSAI readiness (prototype)</title>
+<meta name="theme-color" content="#08090a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/cover.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop offset='0' stop-color='%23c9c4ff'/%3E%3Cstop offset='.55' stop-color='%236e66ff'/%3E%3Cstop offset='1' stop-color='%2312b5a6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="mockbar">PROTOTYPE · MOCK · fictional business data · nothing is ever submitted to FSSAI or FoSCoS · not affiliated with FSSAI</div>
+
+<header class="nav">
+  <a class="logo" href="/"><span class="logo__orb"></span>Saathi</a>
+  <nav class="nav__links">
+    <a href="#how">How it works</a><a href="#catches">What it catches</a><a href="#wont">What it won't do</a><a href="#numbers">Numbers</a>
+  </nav>
+  <a class="btn btn--primary" href="/app">Open the navigator <span>→</span></a>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero__glow"></div>
+    <div class="hero__copy">
+      <span class="kicker"><i></i>EY Techathon 7.0 · Problem Statement 3 · prototype</span>
+      <h1>Bolo.<br><span class="grad">Saathi batayegi</span><br>kaunsa licence chahiye.</h1>
+      <p class="lede">A voice-first guide for small food businesses. Speak in Hindi, English or Hinglish — Saathi works out which FSSAI pathway applies, what's missing, and what needs a human. Every answer cites the rule it came from.</p>
+      <div class="cta">
+        <a class="btn btn--primary btn--lg" href="/app">Try the 10-line demo <span>→</span></a>
+        <a class="btn btn--ghost btn--lg" href="#how">How it decides</a>
+      </div>
+    </div>
+    <div class="hero__stage" aria-hidden="true">
+      <div class="orb"><span></span><span></span><span></span></div>
+      <div class="bubble bubble--owner"><b>Owner · voice</b>“Achaar aur namkeen banati hoon, turnover ek crore chaalees lakh.”</div>
+      <div class="bubble bubble--doc"><b>ITR · document</b>Gross receipts ₹1,62,40,000</div>
+      <div class="bubble bubble--saathi"><b>Saathi</b>Yeh dono alag hain. Kaunsa sahi hai? Tab tak pathway tay nahi karungi.</div>
+      <div class="verdict-chip"><s>Registration</s><span>State Licence</span></div>
+    </div>
+  </section>
+
+  <!-- SOURCES STRIP -->
+  <section class="strip">
+    <span class="strip__l">Rules built from official FSSAI texts</span>
+    <span class="chip">S-ORDER-2026 · thresholds, 13.03.2026</span>
+    <span class="chip">S-FAQ-2026 · FAQs, 27.03.2026</span>
+    <span class="chip">S-KOB-2026 · kinds of business, 01.04.2026</span>
+    <span class="chip">S-LR-2011 · Licensing Regs, Version III</span>
+  </section>
+
+  <!-- 01 HOW -->
+  <section class="sec" id="how">
+    <div class="sec__head"><span class="num">01</span><h2>Speech in. Rules decide. Pack out.</h2>
+      <p>The AI listens and explains. It never decides eligibility — a fixed rules engine does, and shows its working.</p></div>
+    <div class="steps">
+      <article class="step">
+        <span class="step__n">A</span><h3>Speak naturally</h3>
+        <p>Hinglish, accents, a noisy kitchen. Sarvam speech-to-text, with FSSAI words like “B.Com”, “ITR” and “NOC” primed. Unsure words are read back before anything is saved.</p>
+        <div class="mini mini--wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </article>
+      <article class="step">
+        <span class="step__n">B</span><h3>Rules decide</h3>
+        <p>Turnover bands, kinds of business, Annexure 2 documents, licence conditions. Each fact carries where it came from — voice, document, or confirmed.</p>
+        <pre class="mini mini--trace"><span class="g">fire</span>  band:general_manufacturing → state_licence
+<span class="v">ask</span>   e_commerce? → unresolved
+<span class="r">halt</span>  product_category → expert</pre>
+      </article>
+      <article class="step">
+        <span class="step__n">C</span><h3>Decision pack</h3>
+        <p>Pathway, blockers, missing documents, open questions and a mock Form B — every line cites a clause. Watermarked mock. The owner files the real thing.</p>
+        <div class="mini mini--pack"><b>Not ready to apply</b><span>11 blockers · 2 open issues</span><em>MOCK · NOT SUBMITTED</em></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 02 CATCHES -->
+  <section class="sec" id="catches">
+    <div class="sec__head"><span class="num">02</span><h2>Built for the messy parts.</h2>
+      <p>Five situations from one fictional pickle unit in Jaipur. Each is in the demo and in the automated tests.</p></div>
+    <div class="cards">
+      <article class="card"><span class="tag tag--red">Contradiction</span><h3>She says ₹1.4 Cr. The ITR says ₹1.62 Cr.</h3><p>Pathway goes on hold until she confirms. Then Registration becomes State Licence — and Saathi says why.</p></article>
+      <article class="card"><span class="tag tag--red">Missing</span><h3>No water report. Land in her father-in-law's name.</h3><p>Flagged as blockers with the exact Annexure 2 item, not a vague “documents pending”.</p></article>
+      <article class="card"><span class="tag tag--violet">Ambiguous rule</span><h3>She sells pickles on Amazon.</h3><p>Does the E-Commerce category apply to a maker selling her own goods? The rules don't say. Saathi marks it unresolved and drafts a question for the authority.</p></article>
+      <article class="card"><span class="tag tag--amber">Noisy audio</span><h3>“Woh bee com hai.”</h3><p>Heard over a pressure cooker. Read back as “B.Com” and confirmed — then the licence condition on a qualified technical person shows as not met.</p></article>
+      <article class="card"><span class="tag tag--amber">Human needed</span><h3>An ashwagandha health mix.</h3><p>Could be a supplement or Ayurveda Aahara — both need a Central Licence. Saathi won't guess the category. It goes to an expert.</p></article>
+      <article class="card card--ghost"><span class="tag">Out of scope</span><h3>“GST bhi karna padega?”</h3><p>Politely refused. Saathi only answers what its sources cover.</p></article>
+    </div>
+  </section>
+
+  <!-- 03 WON'T -->
+  <section class="sec sec--wont" id="wont">
+    <div class="sec__head"><span class="num">03</span><h2>What Saathi will never do.</h2></div>
+    <ul class="nevers">
+      <li><b>Submit anything.</b> No FoSCoS filing, ever. The pack is a mock draft.</li>
+      <li><b>Claim approval.</b> Readiness is not a licence. Only the Licensing Authority grants one.</li>
+      <li><b>Guess.</b> Unclear rules are marked unresolved. Uncertain facts stay provisional.</li>
+      <li><b>Decide for an official.</b> Category calls and multi-state cases go to a person.</li>
+    </ul>
+  </section>
+
+  <!-- 04 NUMBERS -->
+  <section class="sec" id="numbers">
+    <div class="sec__head"><span class="num">04</span><h2>Numbers, labelled honestly.</h2>
+      <p>Each figure says how we know it.</p></div>
+    <div class="nums">
+      <div class="numc"><b>49</b><span>automated tests passing — rules, all five scenarios end to end, speech wiring</span><em class="lbl lbl--doc">Measured</em></div>
+      <div class="numc"><b>4</b><span>official FSSAI documents, stored with date and version</span><em class="lbl lbl--doc">Documented</em></div>
+      <div class="numc"><b>≈ ₹21</b><span>per complete voice journey, from list prices at ₹90/US$</span><em class="lbl lbl--est">Estimate</em></div>
+      <div class="numc"><b>—</b><span>speech accuracy and end-to-end latency on real Hinglish audio</span><em class="lbl lbl--none">Not yet measured</em></div>
+    </div>
+  </section>
+
+  <section class="final">
+    <h2>Hear it handle a real mess.</h2>
+    <a class="btn btn--primary btn--lg" href="/app">Open the navigator <span>→</span></a>
+    <p>Press <kbd>N</kbd> to play the next scripted line. Or tap the orb and talk.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Saathi · prototype for EY Techathon 7.0</span>
+  <span>Fictional business data. Not legal advice. Not affiliated with or endorsed by FSSAI.</span>
+</footer>
+</body>
+</html>
