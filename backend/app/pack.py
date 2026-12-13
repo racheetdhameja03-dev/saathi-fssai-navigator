@@ -69,7 +69,7 @@ def render(s: dict) -> str:
 
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Saathi decision pack (MOCK)</title>
 <style>{CSS}</style></head><body>
-<div class="page"><div class="wm">MOCK · NOT SUBMITTED</div>
+<div class="page"><div class="wm">MOCK — NOT SUBMITTED</div>
 <span class="kicker">Saathi · regulatory-readiness decision pack · session {e(v['id'])}</span>
 <h1>FSSAI readiness — fictional business</h1>
 <div class="warn">This is not a registration, licence, approval or compliance certificate. It is a readiness assessment for a fictional business. Nothing has been submitted. Only the Licensing Authority can grant a licence.</div>

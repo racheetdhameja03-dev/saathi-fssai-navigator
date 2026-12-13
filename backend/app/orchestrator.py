@@ -65,6 +65,7 @@ DOC_TYPES = {
     "food_categories": "Food categories list", "authority_letter": "Authority letter",
     "constitution_proof": "Proprietorship affidavit / deed", "local_body_noc": "Municipal & pollution board NOC",
     "fsms_plan": "FSMS plan", "directors_list": "List of directors",
+    "other": "Other document",
 }
 
 

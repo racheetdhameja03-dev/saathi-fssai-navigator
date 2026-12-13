@@ -96,7 +96,7 @@ def test_five_scenarios_end_to_end(client):
 
     # Decision pack
     html = c.get(f"/api/sessions/{sid}/pack").text
-    assert "MOCK · NOT SUBMITTED" in html and "State Licence" in html and "NOT MET" in html
+    assert "MOCK — NOT SUBMITTED" in html and "State Licence" in html and "NOT MET" in html
     assert "not a registration, licence, approval" in html
 
     # Audit log has every step

@@ -144,3 +144,10 @@ def test_amounts_near_the_line_are_not_rounded_onto_it():
     assert orchestrator.inr(16240000) == "₹1.624 crore"
     assert orchestrator.inr(14000000) == "₹1.4 crore"
     assert orchestrator.inr(15000000) == "₹1.5 crore"
+
+
+def test_other_document_is_received_not_verified():
+    s = orchestrator.new_session()
+    v = orchestrator.handle_document(s, "other", "rent agreement.pdf", "Leave and licence agreement, fictional")
+    assert v["documents"][-1]["type"] == "other" and v["documents"][-1]["verified"] is False
+    assert "not verified" in v["transcript"][-1]["gloss"]

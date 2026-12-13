@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Saathi · Case Notes</title>
+<meta name="theme-color" content="#F7F6EF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="/assets/casenotes.css?v=7">
+<link rel="icon" href="/assets/ribbon.webp">
+</head>
+<body data-view="welcome" data-lang="hl">
+<a class="skip" href="#input" data-t="skip">Skip to conversation</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 19.5l1.3-3.6C4.4 14.6 3.5 12.9 3.5 11c0-3.9 3.8-7 8.5-7z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M15.5 6.5 8.4 13.6a2 2 0 0 0 2.8 2.8l7.4-7.4a4 4 0 0 0-5.7-5.7L5.4 10.8a6 6 0 0 0 8.5 8.5l5.3-5.3"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 10v9.5h16V10M3 5.5h18l-1 4.5a2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0zM9.5 19.5v-5h5v5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12h7M9 15.5h7M9 19h4"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 19.5l1.3-3.6C4.4 14.6 3.5 12.9 3.5 11c0-3.9 3.8-7 8.5-7z"/><circle cx="8.3" cy="11" r=".6"/><circle cx="12" cy="11" r=".6"/><circle cx="15.7" cy="11" r=".6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4.5V9h-4.5"/></symbol>
+</svg>
+
+<header class="mast">
+  <a class="brand" href="/app" id="brandLink">Saathi</a>
+  <span class="mast-rule" aria-hidden="true"></span>
+  <button class="cn" id="caseNotesBtn" type="button" aria-describedby="cnHint">Case Notes</button>
+  <span class="sr" id="cnHint" data-t="cnHint">Open the case summary</span>
+  <div class="lang">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">
+      <span class="sr" data-t="langLabel">Language</span><span id="langName">Hinglish</span><svg class="i"><use href="#i-down"/></svg>
+    </button>
+    <ul class="lang-menu" id="langMenu" role="menu" hidden>
+      <li role="none"><button role="menuitemradio" data-lang="en" lang="en">English</button></li>
+      <li role="none"><button role="menuitemradio" data-lang="hi" lang="hi">हिन्दी</button></li>
+      <li role="none"><button role="menuitemradio" data-lang="hl" lang="hi-Latn">Hinglish</button></li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================= WELCOME ================= -->
+<section class="welcome" id="welcome" aria-labelledby="welcomeH">
+  <div class="slot slot-welcome" id="slotWelcome">
+    <div class="ribbon" id="ribbon" aria-hidden="true">
+      <div class="ribbon-buoy"><div class="ribbon-tilt" id="ribbonTilt"><img src="/assets/ribbon.webp" width="478" height="397" alt="" decoding="async" draggable="false"></div></div>
+    </div>
+  </div>
+  <h1 id="welcomeH" data-t="welcomeH">Chaliye, baat karein.</h1>
+  <p class="welcome-q" data-t="welcomeQ">Aapka khaane-peene ka kya kaarobaar hai?</p>
+  <div class="entry">
+    <button class="entry-btn entry-voice" id="startVoice" type="button" data-lean="-1"><svg class="i"><use href="#i-mic"/></svg><span data-t="startVoice">Bolkar shuru karein</span></button>
+    <button class="entry-btn entry-text" id="startText" type="button" data-lean="1"><svg class="i"><use href="#i-chat"/></svg><span data-t="startText">Likhkar shuru karein</span></button>
+  </div>
+</section>
+
+<!-- ================= WORKSPACE ================= -->
+<main class="work" id="work" hidden>
+  <div class="drawer-bar" id="drawerBar">
+    <button class="drawer-trigger" id="openDocs" type="button" aria-controls="docsCol" aria-expanded="false"><svg class="i"><use href="#i-clip"/></svg><span data-t="docsH">Dastaavez</span><span class="count" id="docCountBadge"></span></button>
+    <button class="drawer-trigger" id="openReady" type="button" aria-controls="readyCol" aria-expanded="false"><span data-t="readyH">Aapki taiyaari</span><span class="count count-warn" id="readyBadge"></span><svg class="i"><use href="#i-right"/></svg></button>
+  </div>
+
+  <aside class="col col-docs" id="docsCol" aria-labelledby="docsH" tabindex="-1">
+    <div class="col-head"><h2 id="docsH" data-t="docsH">Dastaavez</h2><button class="drawer-close" type="button" data-close-drawer><span class="sr" data-t="close">Close</span><svg class="i"><use href="#i-x"/></svg></button></div>
+    <label class="add-doc" id="addDocLabel"><input type="file" id="fileA" multiple class="sr-file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"><svg class="i"><use href="#i-clip"/></svg><span>+ <span data-t="attach">Dastaavez jodein</span></span></label>
+    <ul class="doc-list" id="docList" aria-live="polite"></ul>
+    <div class="doc-empty" id="docEmpty"><svg class="i i-lg"><use href="#i-clip"/></svg><p data-t="noDocs">Abhi koi dastaavez nahin hai.</p></div>
+    <p class="doc-fine"><button class="textlink" id="sampleBtn" type="button" data-t="sample">Fictional sample ITR jodein</button><br><span data-t="docFine">Sirf kaalpanik (fictional) kaagaz istemaal karein. Mila hua kaagaz jaancha hua nahin maana jaata.</span></p>
+  </aside>
+
+  <section class="col col-chat" aria-labelledby="workH">
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-inner">
+        <div class="chat-head">
+          <div class="slot slot-work" id="slotWork"></div>
+          <h1 id="workH" data-t="workH">Aap kya jaanna chahte hain?</h1>
+        </div>
+        <div class="suggest" id="suggest"><button class="sug" type="button" id="sugBtn"><svg class="i"><use href="#i-right"/></svg><span data-t="sug">Mujhe kaunsa licence chahiye?</span></button></div>
+        <ol class="log" id="log" aria-label="Transcript"></ol>
+        <div class="log-live sr" id="logLive" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="composer-wrap" id="composerWrap">
+      <div class="listen" id="listenBar" hidden>
+        <span class="listen-dot" aria-hidden="true"></span><span id="listenText" role="status">Sun rahi hoon…</span>
+        <span class="listen-src" id="listenSrc"></span>
+        <button type="button" class="pill-btn" id="stopListen"><span data-t="stop">Sunna band karein</span></button>
+        <button type="button" class="textlink" id="typeInstead" data-t="typeInstead">Likh kar poochhein</button>
+      </div>
+      <div class="voice-note" id="voiceNote" role="status" hidden></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="icon-btn" id="attachLabel"><input type="file" id="fileB" multiple class="sr-file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"><span class="sr" data-t="attach">Dastaavez jodein</span><svg class="i"><use href="#i-clip"/></svg></label>
+        <label class="sr" for="input" data-t="composerLabel">Message</label>
+        <textarea id="input" rows="1" placeholder="Apna sawaal likhein…" data-tp="composer" enterkeyhint="send"></textarea>
+        <button type="button" class="icon-btn" id="speakBtn" aria-pressed="false" hidden><span class="sr" data-t="readAloud">Read replies aloud</span><svg class="i"><use href="#i-speaker"/></svg></button>
+        <button type="button" class="icon-btn" id="micBtn"><span class="sr" data-t="startVoice">Bolkar shuru karein</span><svg class="i"><use href="#i-mic"/></svg></button>
+        <button type="submit" class="send" id="sendBtn"><span class="sr" data-t="send">Bhejein</span><svg class="i"><use href="#i-up"/></svg></button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="col col-ready" id="readyCol" aria-labelledby="readyH" tabindex="-1">
+    <div class="col-head"><h2 id="readyH" data-t="readyH">Aapki taiyaari</h2><button class="drawer-close" type="button" data-close-drawer><span class="sr" data-t="close">Close</span><svg class="i"><use href="#i-x"/></svg></button></div>
+    <ul class="groups" id="groups"></ul>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+</main>
+
+<!-- ================= CASE SUMMARY ================= -->
+<section class="summary" id="summary" hidden aria-labelledby="sumH" tabindex="-1">
+  <div class="sum-inner">
+    <button class="back" id="sumBack" type="button"><svg class="i"><use href="#i-back"/></svg><span data-t="back">Wapas</span></button>
+    <p class="proto" data-t="proto">Prototype · kaalpanik kaarobaar · kuchh bhi jama nahin hota</p>
+    <h1 id="sumH" data-t="sumH">Case ka saar</h1>
+    <div id="sumBody"></div>
+  </div>
+</section>
+
+<!-- ================= SHEETS ================= -->
+<dialog class="sheet" id="docSheet" aria-labelledby="docSheetH">
+  <div class="sheet-head"><div><h2 id="docSheetH"></h2><p class="sheet-sub" id="docSheetSub"></p></div>
+    <button class="icon-btn" type="button" data-close-sheet><span class="sr" data-t="close">Close</span><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body" id="docSheetBody"></div>
+</dialog>
+<dialog class="sheet" id="srcSheet" aria-labelledby="srcSheetH">
+  <div class="sheet-head"><div><p class="kicker" data-t="officialSource">Official source</p><h2 id="srcSheetH" lang="en"></h2></div>
+    <button class="icon-btn" type="button" data-close-sheet><span class="sr" data-t="close">Close</span><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body" id="srcSheetBody"></div>
+</dialog>
+
+<div class="sr" id="announce" aria-live="polite"></div>
+<script src="/assets/casenotes.js?v=7"></script>
+</body>
+</html>

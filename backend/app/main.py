@@ -191,6 +191,12 @@ if FRONTEND.exists():
 
     @app.get("/app")
     def workspace():
+        """Case Notes: welcome, then documents / conversation / readiness."""
+        return FileResponse(FRONTEND / "casenotes.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/classic")
+    def classic_workspace():
+        """The earlier dark workspace, kept reachable while Case Notes is under review."""
         return FileResponse(FRONTEND / "index.html")
 
     @app.get("/preview")
