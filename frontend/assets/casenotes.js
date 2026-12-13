@@ -804,6 +804,8 @@
   let listening = false, rec = null, recorder = null, stream = null, ac = null, meterRaf = 0;
   const micBtn = $("#micBtn"), listenBar = $("#listenBar"), voiceNote = $("#voiceNote");
   function voiceMsg(s) { voiceNote.textContent = s; voiceNote.hidden = !s; }
+  // a voice notice has done its job once the owner starts typing
+  $("#input").addEventListener("input", () => { if (!voiceNote.hidden && !listening) voiceMsg(""); });
   function stopVoiceNote() { voiceMsg(""); }
   async function startVoice() {
     if (listening) return;
