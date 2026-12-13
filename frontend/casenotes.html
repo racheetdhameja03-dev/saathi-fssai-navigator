@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap">
-<link rel="stylesheet" href="/assets/casenotes.css?v=7">
-<link rel="icon" href="/assets/ribbon.webp">
+<link rel="stylesheet" href="/assets/casenotes.css?v=9">
+<link rel="icon" href="/assets/saathi-ribbon.webp">
 </head>
 <body data-view="welcome" data-lang="hl">
 <a class="skip" href="#input" data-t="skip">Skip to conversation</a>
@@ -49,10 +49,8 @@
 
 <!-- ================= WELCOME ================= -->
 <section class="welcome" id="welcome" aria-labelledby="welcomeH">
-  <div class="slot slot-welcome" id="slotWelcome">
-    <div class="ribbon" id="ribbon" aria-hidden="true">
-      <div class="ribbon-buoy"><div class="ribbon-tilt" id="ribbonTilt"><img src="/assets/ribbon.webp" width="478" height="397" alt="" decoding="async" draggable="false"></div></div>
-    </div>
+  <div class="saathi-ribbon ribbon-welcome" id="ribbonWelcome" aria-hidden="true">
+    <div class="saathi-ribbon__tilt"><img src="/assets/saathi-ribbon.webp" width="664" height="393" alt="" decoding="async" draggable="false"></div>
   </div>
   <h1 id="welcomeH" data-t="welcomeH">Chaliye, baat karein.</h1>
   <p class="welcome-q" data-t="welcomeQ">Aapka khaane-peene ka kya kaarobaar hai?</p>
@@ -81,7 +79,9 @@
     <div class="chat-scroll" id="chatScroll">
       <div class="chat-inner">
         <div class="chat-head">
-          <div class="slot slot-work" id="slotWork"></div>
+          <div class="saathi-ribbon ribbon-work" id="ribbonWork" aria-hidden="true">
+            <div class="saathi-ribbon__tilt"><img src="/assets/saathi-ribbon.webp" width="664" height="393" alt="" decoding="async" draggable="false"></div>
+          </div>
           <h1 id="workH" data-t="workH">Aap kya jaanna chahte hain?</h1>
         </div>
         <div class="suggest" id="suggest"><button class="sug" type="button" id="sugBtn"><svg class="i"><use href="#i-right"/></svg><span data-t="sug">Mujhe kaunsa licence chahiye?</span></button></div>
@@ -138,6 +138,6 @@
 </dialog>
 
 <div class="sr" id="announce" aria-live="polite"></div>
-<script src="/assets/casenotes.js?v=7"></script>
+<script src="/assets/casenotes.js?v=8"></script>
 </body>
 </html>

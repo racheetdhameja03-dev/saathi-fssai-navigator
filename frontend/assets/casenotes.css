@@ -1,5 +1,5 @@
 /* Saathi · Case Notes
-   Ivory is sampled from the ribbon asset's own edges (#F7F6EF) so the image field disappears into the page. */
+   Ivory is sampled from the ribbon asset's own edges (#F7F6EF), so the image field sits on the page without a box. */
 :root{
   --ivory:#F7F6EF; --paper:#FBFAF5; --tint:#EEF0E6; --tint-2:#E4E9DA; --tint-3:#D9E1CD;
   --pine:#1F4A36; --pine-2:#2C5E46; --ink:#1A2B22; --muted:#506157; --rule:#D3DCCB; --rule-2:#AFBFA6;
@@ -46,20 +46,45 @@ a{color:var(--pine)}
 .lang-menu button[aria-checked=true]{font-weight:700;color:var(--pine)}
 .lang-menu button[aria-checked=true]::after{content:"✓";margin-left:auto}
 
-/* ---------------- ribbon ---------------- */
-.slot{position:relative}
-.slot-welcome{width:min(478px,82vw);aspect-ratio:478/397;margin:-6px auto -18px}
-.slot-work{width:168px;aspect-ratio:478/397;flex:none;margin:-22px -10px -22px -26px}
-.ribbon{position:absolute;inset:0;transform-origin:0 0;will-change:transform;mix-blend-mode:darken}
-/* darken: every ribbon pixel is darker than the page, so it shows exactly; the flat ivory field takes the page colour */
-.ribbon-buoy{width:100%;height:100%;animation:buoy 5s ease-in-out infinite alternate}
-.ribbon-tilt{width:100%;height:100%;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(var(--rz,0deg)) scale(var(--rs,1))}
-.ribbon img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-/* the asset's ivory field has a faint vignette; fade only beyond the ribbon's farthest pixel (~72% of the frame) */
-.ribbon img{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%)}
-body.still .ribbon img{-webkit-mask-image:none;mask-image:none}
-@keyframes buoy{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
-body.paused .ribbon-buoy,body.still .ribbon-buoy{animation:none}
+/* ---------------- ribbon: supplied ribbon.css, unchanged ---------------- */
+.saathi-ribbon {
+  display: block;
+  width: min(100%, var(--ribbon-width, 420px));
+  margin-inline: auto;
+  perspective: 850px;
+}
+.saathi-ribbon__tilt {
+  transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+  transition: transform 300ms cubic-bezier(.2,.75,.25,1);
+}
+.saathi-ribbon img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  animation: saathi-hover 5s ease-in-out infinite;
+  mask-image: linear-gradient(to right,transparent,black 10%,black 90%,transparent);
+}
+@keyframes saathi-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saathi-ribbon__tilt { transition: none; transform: none; }
+  .saathi-ribbon img { animation: none; }
+}
+
+/* Saathi placement: welcome at the supplied 420 px, the chat header reuses it smaller via --ribbon-width */
+.ribbon-welcome{--ribbon-width:420px;margin-block:-4px 6px}
+.ribbon-work{--ribbon-width:188px;flex:none;margin:-26px -30px -26px -40px}
+/* composite only (pixels untouched): every ribbon pixel is darker than the page, so the asset's off-white field takes the page colour and no box shows */
+.saathi-ribbon img{mix-blend-mode:darken}
+.chat-head h1{position:relative}
+/* hidden tab, low-power device or low battery: hold the artwork still, as reduced motion does */
+body.paused .saathi-ribbon img{animation-play-state:paused}
+body.still .saathi-ribbon img{animation:none}
+body.still .saathi-ribbon__tilt{transition:none;transform:none}
 
 /* ---------------- welcome ---------------- */
 .welcome{min-height:calc(100dvh - var(--mast-h));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px 56px}
@@ -324,12 +349,12 @@ label.icon-btn:focus-within{outline:2.5px solid var(--pine);outline-offset:2px}
 }
 @media (max-width:560px){
   .welcome{padding-bottom:28px}
-  .slot-welcome{width:min(400px,92vw);margin:-10px auto -26px}
+  .ribbon-welcome{--ribbon-width:min(360px,88vw);margin-block:-8px 2px}
   .welcome-q{margin:10px 0 28px}
   .entry{flex-direction:column;gap:14px;width:100%;max-width:360px}
   .entry-btn{min-width:0;width:100%;height:62px;font-size:19px}
   .chat-head{gap:8px;margin-bottom:16px}
-  .slot-work{width:104px;margin:-16px -8px -16px -18px}
+  .ribbon-work{--ribbon-width:124px;margin:-18px -20px -18px -26px}
   .chat-head h1{font-size:clamp(26px,7.2vw,30px)}
   .composer{padding:7px 7px 7px 8px;gap:0}.composer .icon-btn{width:40px;height:40px}.send{width:46px;height:46px}.composer textarea{padding:9px 4px;min-height:42px}
   .sug{font-size:16.5px;padding:13px 20px}

@@ -233,95 +233,71 @@
     S = v; renderCase(); return S;
   }
 
-  // ================================================================== ribbon motion
-  const ribbon = $("#ribbon"), tiltEl = $("#ribbonTilt");
+  // ================================================================== ribbon (supplied component, Saathi_Ribbon_Motion: ribbon.js + ribbon.css)
+  // Mount once per ribbon. Call the returned function when the view unmounts.
+  function mountSaathiRibbon(root) {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const reset = () => {
+      root.style.removeProperty('--pitch');
+      root.style.removeProperty('--yaw');
+    };
+    const tilt = event => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rect = root.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      root.style.setProperty('--pitch', (-6 * y).toFixed(2) + 'deg');
+      root.style.setProperty('--yaw', (6 * x).toFixed(2) + 'deg');
+    };
+    root.addEventListener('pointermove', tilt, options);
+    root.addEventListener('pointerdown', tilt, options);
+    for (const name of ['pointerleave', 'pointerup', 'pointercancel']) {
+      root.addEventListener(name, reset, options);
+    }
+    return () => { controller.abort(); reset(); };
+  }
+
+  // Saathi glue: one ribbon per view, mounted only while that view is on screen.
+  const ribbons = { welcome: $("#ribbonWelcome"), work: $("#ribbonWork") };
+  const unmountRibbon = {};
+  function mountRibbonsFor(v) {
+    for (const [k, el] of Object.entries(ribbons)) {
+      if (k === v && !unmountRibbon[k]) unmountRibbon[k] = mountSaathiRibbon(el);
+      else if (k !== v && unmountRibbon[k]) { unmountRibbon[k](); delete unmountRibbon[k]; }
+    }
+  }
+  // Low-power devices and a low battery hold the artwork still, like reduced motion.
   const lowPower = !!(navigator.connection && navigator.connection.saveData) || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
   let still = RM.matches || lowPower;
-  if (navigator.getBattery) navigator.getBattery().then((b) => { const upd = () => setStill(RM.matches || lowPower || (!b.charging && b.level <= .2)); b.addEventListener("levelchange", upd); b.addEventListener("chargingchange", upd); upd(); }).catch(() => {});
-  RM.addEventListener("change", () => setStill(RM.matches || lowPower));
-  function setStill(v) { still = v; document.body.classList.toggle("still", v); if (v) { Object.assign(R, { rx: 0, ry: 0, rz: 0, rs: 1, vx: 0, vy: 0, vz: 0, vs: 0 }); applyR(); } }
+  function setStill(v) { still = v; document.body.classList.toggle("still", v); if (v) ribbons.work.style.removeProperty("scale"); }
   document.body.classList.toggle("still", still);
-  const R = { rx: 0, ry: 0, rz: 0, rs: 1, vx: 0, vy: 0, vz: 0, vs: 0 };   // current + velocity
-  const G = { pointer: { x: 0, y: 0 }, lean: { y: 0, z: 0 }, press: 1, amp: 1 }; // goals by source
-  let rRaf = 0;
-  function applyR() {
-    tiltEl.style.setProperty("--rx", R.rx.toFixed(3) + "deg");
-    tiltEl.style.setProperty("--ry", R.ry.toFixed(3) + "deg");
-    tiltEl.style.setProperty("--rz", R.rz.toFixed(3) + "deg");
-    tiltEl.style.setProperty("--rs", R.rs.toFixed(4));
-  }
-  function goal() {
-    let x = G.pointer.x, y = G.pointer.y + G.lean.y;
-    const m = Math.hypot(x, y); if (m > 3) { x *= 3 / m; y *= 3 / m; }   // never more than 3° of tilt
-    return { rx: x, ry: y, rz: G.lean.z, rs: G.press * G.amp };
-  }
-  function stepR() {
-    rRaf = 0;
-    if (still || document.hidden) return;
-    const g = goal(), k = .075, d = .8;          // spring: damped return, slight settle
-    let moving = false;
-    for (const [c, v] of [["rx", "vx"], ["ry", "vy"], ["rz", "vz"], ["rs", "vs"]]) {
-      R[v] = (R[v] + (g[c] - R[c]) * k) * d; R[c] += R[v];
-      if (Math.abs(g[c] - R[c]) > (c === "rs" ? 1e-4 : .005) || Math.abs(R[v]) > 1e-4) moving = true; else { R[c] = g[c]; R[v] = 0; }
-    }
-    applyR();
-    if (moving) rRaf = requestAnimationFrame(stepR);
-  }
-  const kickR = () => { if (!rRaf && !still && !document.hidden) rRaf = requestAnimationFrame(stepR); };
-  let pmRaf = 0, lastPt = null;
-  addEventListener("pointermove", (e) => {
-    if (!FINE.matches || e.pointerType !== "mouse") return;
-    lastPt = e; if (pmRaf) return;
-    pmRaf = requestAnimationFrame(() => {
-      pmRaf = 0; const r = ribbon.getBoundingClientRect(); if (!r.width) return;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, rad = r.width * .36;   // ribbon itself is ~72% of the image width
-      const dx = (lastPt.clientX - cx) / rad, dy = (lastPt.clientY - cy) / rad, dist = Math.hypot(dx, dy);
-      const prox = Math.max(0, Math.min(1, 1 - (dist - 1) / 2.2));                       // full inside the mark, fades by ~3 radii
-      const cl = (v) => Math.max(-1, Math.min(1, v));
-      G.pointer.x = -cl(dy) * 3 * prox; G.pointer.y = cl(dx) * 3 * prox; kickR();
-    });
-  }, { passive: true });
-  document.addEventListener("pointerleave", () => { G.pointer.x = G.pointer.y = 0; kickR(); });
-  addEventListener("blur", () => { G.pointer.x = G.pointer.y = 0; kickR(); });
+  RM.addEventListener("change", () => setStill(RM.matches || lowPower));
+  if (navigator.getBattery) navigator.getBattery().then((b) => { const upd = () => setStill(RM.matches || lowPower || (!b.charging && b.level <= .2)); b.addEventListener("levelchange", upd); b.addEventListener("chargingchange", upd); upd(); }).catch(() => {});
+  document.addEventListener("visibilitychange", () => document.body.classList.toggle("paused", document.hidden));
+  // Keyboard focus on an entry inclines the welcome ribbon toward it, within the component's own ±3° range.
   $$(".entry-btn").forEach((b) => {
-    const lean = +b.dataset.lean;
-    b.addEventListener("focus", () => { if (b.matches(":focus-visible")) { G.lean = { y: lean * 2.2, z: lean * 1.6 }; kickR(); } });
-    b.addEventListener("blur", () => { G.lean = { y: 0, z: 0 }; kickR(); });
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible") && !still) ribbons.welcome.style.setProperty("--yaw", (+b.dataset.lean * 3).toFixed(2) + "deg"); });
+    b.addEventListener("blur", () => ribbons.welcome.style.removeProperty("--yaw"));
   });
-  const pressOn = (e) => { if (e.pointerType === "touch" || e.pointerType === "pen") { G.press = .965; kickR(); } };
-  const pressOff = () => { if (G.press !== 1) { G.press = 1; kickR(); } };
-  for (const el of [ribbon.parentElement, ...$$(".entry-btn")]) { el.addEventListener("pointerdown", pressOn); }
-  addEventListener("pointerup", pressOff); addEventListener("pointercancel", pressOff);
-  document.addEventListener("visibilitychange", () => { document.body.classList.toggle("paused", document.hidden); if (!document.hidden) kickR(); });
-
-  function placeRibbon(slot, animate) {
-    if (ribbon.parentElement === slot) return;
-    const first = ribbon.getBoundingClientRect();
-    slot.appendChild(ribbon);
-    if (!animate || still || !first.width) return;
-    const last = ribbon.getBoundingClientRect();
-    if (!last.width) return;
-    ribbon.animate([{ transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width})` }, { transform: "none" }],
-      { duration: 400, easing: "cubic-bezier(.2,.7,.2,1)" });
-  }
+  // While listening, the chat ribbon breathes with the real microphone level (nothing is invented).
+  function ribbonLevel(s) { if (still || s === 1) ribbons.work.style.removeProperty("scale"); else ribbons.work.style.scale = s.toFixed(4); }
 
   // ================================================================== views + history
   function show(v, { animate = false, push = false, focus = null } = {}) {
     const prev = view; view = v;
-    const firstRect = ribbon.getBoundingClientRect();
+    const fromImg = $("img", ribbons.welcome).getBoundingClientRect();
     document.body.dataset.view = v;
     $("#welcome").hidden = v !== "welcome";
     $("#work").hidden = v !== "work";
     $("#summary").hidden = v !== "summary";
     if (push) history.pushState({ view: v }, "", v === "welcome" ? location.pathname : `#${v === "work" ? "case" : "summary"}`);
-    if (v === "welcome") placeRibbon($("#slotWelcome"), false);
-    if (v === "work") {
-      if (animate && prev === "welcome" && !still && firstRect.width) {
-        $("#slotWork").appendChild(ribbon);
-        const last = ribbon.getBoundingClientRect();
-        ribbon.animate([{ transform: `translate(${firstRect.left - last.left}px, ${firstRect.top - last.top}px) scale(${firstRect.width / last.width})` }, { transform: "none" }],
-          { duration: 400, easing: "cubic-bezier(.2,.7,.2,1)" });
-      } else placeRibbon($("#slotWork"), false);
+    mountRibbonsFor(v);
+    // entry: carry the ribbon from its welcome place to the chat header (400 ms), unless motion is off
+    if (v === "work" && animate && prev === "welcome" && !still && fromImg.width) {
+      const to = $("img", ribbons.work).getBoundingClientRect();
+      if (to.width) ribbons.work.animate([{ transform: `translate(${fromImg.left + fromImg.width / 2 - (to.left + to.width / 2)}px, ${fromImg.top + fromImg.height / 2 - (to.top + to.height / 2)}px) scale(${fromImg.width / to.width})` }, { transform: "none" }],
+        { duration: 400, easing: "cubic-bezier(.2,.7,.2,1)" });
     }
     if (v === "summary") renderSummary();
     closeDrawers(false);
@@ -877,14 +853,14 @@
       const tick = () => {
         an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
         const rms = Math.sqrt(s / buf.length);
-        G.amp = listening ? 1 + Math.min(1, rms * 6) * .045 : 1;      // real input only, during listening only
-        kickR(); meterRaf = requestAnimationFrame(tick);
+        ribbonLevel(listening ? 1 + Math.min(1, rms * 6) * .045 : 1);   // real input only, during listening only
+        meterRaf = requestAnimationFrame(tick);
       };
       tick();
     } catch { /* no meter: the ribbon simply stays at rest */ }
   }
   function endCapture() {
-    listening = false; cancelAnimationFrame(meterRaf); G.amp = 1; kickR();
+    listening = false; cancelAnimationFrame(meterRaf); ribbonLevel(1);
     stream?.getTracks().forEach((tr) => tr.stop()); stream = null;
     ac?.close().catch(() => {}); ac = null; rec = null; recorder = null;
     listenBar.hidden = true; micBtn.classList.remove("is-live"); micBtn.removeAttribute("aria-pressed");
