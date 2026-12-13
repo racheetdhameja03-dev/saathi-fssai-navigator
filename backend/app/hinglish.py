@@ -173,6 +173,16 @@ def out_of_scope(text: str) -> str | None:
     return None
 
 
+SUBMIT_VERBS = ("submit", "file kar", "apply kar", "bhej do", "bhej dijiye", "bhar do", "bhar dijiye", "jama kar", "send it", "file it", "apply for me")
+SUBMIT_OBJECTS = ("foscos", "fssai", "application", "form", "aavedan", "licence", "license")
+
+
+def asks_real_submission(text: str) -> bool:
+    """Owner asks Saathi to send a real application. Saathi never does; it says so."""
+    t = text.lower()
+    return any(v in t for v in SUBMIT_VERBS) and any(o in t for o in SUBMIT_OBJECTS)
+
+
 YES = ("haan", "han", "ha ", "ji", "yes", "sahi", "correct", "theek", "bilkul")
 NO = ("nahi", "no", "galat", "wrong")
 

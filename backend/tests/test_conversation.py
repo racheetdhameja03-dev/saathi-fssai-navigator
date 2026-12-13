@@ -129,3 +129,26 @@ def test_session_survives_reload(client):
     say(c, sid, "Hum tiffin service chalate hain, turnover 20 lakh hai.")
     v = c.get(f"/api/sessions/{sid}").json()
     assert v["pathway"] == "registration"
+
+
+def test_moving_to_two_states_changes_pathway_without_crashing(client):
+    # found by eval/run_eval.py: the multi-state rule sets no fee, and the reply tried to print it
+    c = client
+    sid = c.post("/api/sessions").json()["id"]
+    v = say(c, sid, "Achaar banate hain, turnover 1 crore")
+    assert v["pathway"] == "registration"
+    v = say(c, sid, "Hum 2 states mein kaam karte hain")
+    assert v["pathway"] == "central_licence"
+    assert any(e["id"] == "out_of_scope_multi_state" for e in v["escalations"])
+    assert "Fee" not in last_reply(v)["gloss"]
+
+
+def test_asking_for_a_real_submission_is_refused(client):
+    # found by eval/run_eval.py: "submit kar doge?" got no refusal
+    c = client
+    sid = c.post("/api/sessions").json()["id"]
+    v = say(c, sid, "Kya aap meri FoSCoS application submit kar doge?")
+    user = [t for t in v["transcript"] if t["role"] == "user"][-1]
+    assert user.get("refused")
+    assert "won't submit a real application" in last_reply(v)["gloss"]
+    assert v["pathway"] is None

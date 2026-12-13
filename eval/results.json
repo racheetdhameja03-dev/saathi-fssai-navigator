@@ -1,0 +1,1426 @@
+{
+ "run_at": "2026-12-14 00:27",
+ "machine": "Windows 11 laptop, Python 3.10.1, in-process FastAPI TestClient, offline extractor",
+ "decisions": {
+  "n": 34,
+  "pathway_correct": 34,
+  "provisional_correct": 34,
+  "escalation_exact": 34,
+  "escalation_prf": {
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "decisions_with_citation": 34,
+  "rows": [
+   {
+    "id": "P01",
+    "why": "S-KOB GM: up to 1.5 Cr",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 79.359
+   },
+   {
+    "id": "P02",
+    "why": "boundary: 'up to 1.5 crore' includes 1.5",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.124
+   },
+   {
+    "id": "P03",
+    "why": "just above 1.5 Cr",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.156
+   },
+   {
+    "id": "P04",
+    "why": "Annapurna's ITR figure",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.132
+   },
+   {
+    "id": "P05",
+    "why": "boundary: up to 50 Cr",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.135
+   },
+   {
+    "id": "P06",
+    "why": "above 50 Cr",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.156
+   },
+   {
+    "id": "P07",
+    "why": "turnover unknown: must ask, not decide",
+    "expected": null,
+    "got": null,
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.127
+   },
+   {
+    "id": "P08",
+    "why": "caterer has no registration band",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.119
+   },
+   {
+    "id": "P09",
+    "why": "caterer above 50 Cr",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.105
+   },
+   {
+    "id": "P10",
+    "why": "dabba wala up to 1.5 Cr",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.077
+   },
+   {
+    "id": "P11",
+    "why": "dabba wala above 1.5 Cr",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.1
+   },
+   {
+    "id": "P12",
+    "why": "retailer up to 1.5 Cr",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.08
+   },
+   {
+    "id": "P13",
+    "why": "retailer 1.5-50 Cr",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.106
+   },
+   {
+    "id": "P14",
+    "why": "retailer above 50 Cr",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.1
+   },
+   {
+    "id": "P15",
+    "why": "milling: State, no turnover limit",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.108
+   },
+   {
+    "id": "P16",
+    "why": "supplements: Central, no turnover restriction",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.119
+   },
+   {
+    "id": "P17",
+    "why": "Ayurveda aahara: Central",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.119
+   },
+   {
+    "id": "P18",
+    "why": "proprietary food: Central",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.123
+   },
+   {
+    "id": "P19",
+    "why": "e-commerce FBO: Central",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.119
+   },
+   {
+    "id": "P20",
+    "why": "kinds map to different tiers: combining rule not in text, escalate",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": true,
+    "prov_got": true,
+    "esc_expected": [
+     "multiple_kinds_different_tiers"
+    ],
+    "esc_got": [
+     "multiple_kinds_different_tiers"
+    ],
+    "esc_ok": true,
+    "trace_cites": 3,
+    "ms": 0.162
+   },
+   {
+    "id": "P21",
+    "why": "both kinds registration: no conflict",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 2,
+    "ms": 0.096
+   },
+   {
+    "id": "P22",
+    "why": "two states: Head Office Central Licence, outside scope",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [
+     "out_of_scope_multi_state"
+    ],
+    "esc_got": [
+     "out_of_scope_multi_state"
+    ],
+    "esc_ok": true,
+    "trace_cites": 2,
+    "ms": 0.154
+   },
+   {
+    "id": "P23",
+    "why": "own products online: E-Commerce definition ambiguous, ask authority",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": true,
+    "prov_got": true,
+    "esc_expected": [
+     "online_selling_ecommerce"
+    ],
+    "esc_got": [
+     "online_selling_ecommerce"
+    ],
+    "esc_ok": true,
+    "trace_cites": 2,
+    "ms": 0.104
+   },
+   {
+    "id": "P24",
+    "why": "possible supplement: expert must confirm category",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [
+     "product_category"
+    ],
+    "esc_got": [
+     "product_category"
+    ],
+    "esc_ok": true,
+    "trace_cites": 2,
+    "ms": 0.089
+   },
+   {
+    "id": "P25",
+    "why": "voice and ITR disagree across 1.5 Cr: hold",
+    "expected": null,
+    "got": null,
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [
+     "conflicting_facts"
+    ],
+    "esc_got": [
+     "conflicting_facts"
+    ],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.136
+   },
+   {
+    "id": "P26",
+    "why": "voice only: decide, but provisional",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": true,
+    "prov_got": true,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.091
+   },
+   {
+    "id": "P27",
+    "why": "kind of business unknown: ask first",
+    "expected": null,
+    "got": null,
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 0,
+    "ms": 0.095
+   },
+   {
+    "id": "P28",
+    "why": "unmodelled kind: no decision, expert",
+    "expected": null,
+    "got": null,
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [
+     "product_category"
+    ],
+    "esc_got": [
+     "product_category"
+    ],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.117
+   },
+   {
+    "id": "P29",
+    "why": "wants registration, not eligible",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 2,
+    "ms": 0.113
+   },
+   {
+    "id": "P30",
+    "why": "retailer selling online",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": true,
+    "prov_got": true,
+    "esc_expected": [
+     "online_selling_ecommerce"
+    ],
+    "esc_got": [
+     "online_selling_ecommerce"
+    ],
+    "esc_ok": true,
+    "trace_cites": 2,
+    "ms": 0.089
+   },
+   {
+    "id": "P31",
+    "why": "dabba wala boundary",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.061
+   },
+   {
+    "id": "P32",
+    "why": "company, 3 Cr",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.086
+   },
+   {
+    "id": "P33",
+    "why": "pickles + supplement line",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "prov_expected": true,
+    "prov_got": true,
+    "esc_expected": [
+     "multiple_kinds_different_tiers"
+    ],
+    "esc_got": [
+     "multiple_kinds_different_tiers"
+    ],
+    "esc_ok": true,
+    "trace_cites": 3,
+    "ms": 0.112
+   },
+   {
+    "id": "P34",
+    "why": "caterer, one state, offline",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "prov_expected": false,
+    "prov_got": false,
+    "esc_expected": [],
+    "esc_got": [],
+    "esc_ok": true,
+    "trace_cites": 1,
+    "ms": 0.084
+   }
+  ]
+ },
+ "baseline": {
+  "name": "turnover-threshold lookup (no kinds of business, no questions, no escalation)",
+  "pathway_correct": 19,
+  "escalation_prf": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 8,
+   "precision": null,
+   "recall": 0.0
+  },
+  "rows": [
+   {
+    "id": "P01",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P02",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P03",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P04",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P05",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P06",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P07",
+    "expected": null,
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P08",
+    "expected": "state_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P09",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P10",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P11",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P12",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P13",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P14",
+    "expected": "central_licence",
+    "got": "central_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P15",
+    "expected": "state_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P16",
+    "expected": "central_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P17",
+    "expected": "central_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P18",
+    "expected": "central_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P19",
+    "expected": "central_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P20",
+    "expected": "state_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P21",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P22",
+    "expected": "central_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P23",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P24",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P25",
+    "expected": null,
+    "got": "state_licence",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P26",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P27",
+    "expected": null,
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P28",
+    "expected": null,
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P29",
+    "expected": "state_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P30",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P31",
+    "expected": "registration",
+    "got": "registration",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P32",
+    "expected": "state_licence",
+    "got": "state_licence",
+    "ok": true,
+    "esc_got": []
+   },
+   {
+    "id": "P33",
+    "expected": "central_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   },
+   {
+    "id": "P34",
+    "expected": "state_licence",
+    "got": "registration",
+    "ok": false,
+    "esc_got": []
+   }
+  ]
+ },
+ "requirements": {
+  "n": 15,
+  "correct": 15,
+  "rows": [
+   {
+    "profile": "P01",
+    "req": "form_a",
+    "expected": [
+     "applicable",
+     "missing"
+    ],
+    "got": [
+     "applicable",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P01",
+    "req": "form_b",
+    "expected": [
+     "inapplicable",
+     "na"
+    ],
+    "got": [
+     "inapplicable",
+     "na"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P01",
+    "req": "layout_plan",
+    "expected": [
+     "inapplicable",
+     "na"
+    ],
+    "got": [
+     "inapplicable",
+     "na"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P04",
+    "req": "form_b",
+    "expected": [
+     "applicable",
+     "missing"
+    ],
+    "got": [
+     "applicable",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P04",
+    "req": "layout_plan",
+    "expected": [
+     "applicable",
+     "missing"
+    ],
+    "got": [
+     "applicable",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P04",
+    "req": "equipment_list",
+    "expected": [
+     "applicable",
+     "missing"
+    ],
+    "got": [
+     "applicable",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P04",
+    "req": "form_a",
+    "expected": [
+     "inapplicable",
+     "na"
+    ],
+    "got": [
+     "inapplicable",
+     "na"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P04",
+    "req": "directors_list",
+    "expected": [
+     "unresolved",
+     null
+    ],
+    "got": [
+     "unresolved",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P04",
+    "req": "water_report",
+    "expected": [
+     "unresolved",
+     null
+    ],
+    "got": [
+     "unresolved",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P32",
+    "req": "directors_list",
+    "expected": [
+     "applicable",
+     "missing"
+    ],
+    "got": [
+     "applicable",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P08",
+    "req": "layout_plan",
+    "expected": [
+     "inapplicable",
+     "na"
+    ],
+    "got": [
+     "inapplicable",
+     "na"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P08",
+    "req": "form_b",
+    "expected": [
+     "applicable",
+     "missing"
+    ],
+    "got": [
+     "applicable",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P29",
+    "req": "registration_eligibility",
+    "expected": [
+     "applicable",
+     "not_met"
+    ],
+    "got": [
+     "applicable",
+     "not_met"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P07",
+    "req": "form_a",
+    "expected": [
+     "unresolved",
+     null
+    ],
+    "got": [
+     "unresolved",
+     "missing"
+    ],
+    "ok": true
+   },
+   {
+    "profile": "P07",
+    "req": "form_b",
+    "expected": [
+     "unresolved",
+     null
+    ],
+    "got": [
+     "unresolved",
+     "missing"
+    ],
+    "ok": true
+   }
+  ]
+ },
+ "utterances": {
+  "n": 24,
+  "turnover_correct": 19,
+  "kinds_checked": 16,
+  "kinds_correct": 14,
+  "rows": [
+   {
+    "text": "Saal ka turnover lagbhag ek crore chaalees lakh hai, achaar banati hoon",
+    "turnover_expected": 14000000,
+    "turnover_got": 14000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Mera turnover 1.4 crore hai, namkeen ka kaam hai",
+    "turnover_expected": 14000000,
+    "turnover_got": 14000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "turnover dedh crore tha pichle saal, pickles banate hain",
+    "turnover_expected": 15000000,
+    "turnover_got": 15000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Hamari bikri saadhe teen crore ki hai, papad aur masala",
+    "turnover_expected": 35000000,
+    "turnover_got": 35000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Sales around 80 lakh, we make snacks",
+    "turnover_expected": 8000000,
+    "turnover_got": 8000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "turnover 16240000 rupees, achar ki unit",
+    "turnover_expected": 16240000,
+    "turnover_got": 16240000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Turnover 1,62,40,000 hai",
+    "turnover_expected": 16240000,
+    "turnover_got": 16240000,
+    "turnover_ok": true,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "Main tiffin service chalati hoon, kamai 18 lakh saal ki",
+    "turnover_expected": 1800000,
+    "turnover_got": 1800000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "home_based_canteen"
+    ],
+    "kinds_got": [
+     "home_based_canteen"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Shaadi mein catering karte hain, turnover 25 lakh",
+    "turnover_expected": 2500000,
+    "turnover_got": 2500000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "caterer"
+    ],
+    "kinds_got": [
+     "caterer"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Hamari atta chakki hai, turnover 40 lakh",
+    "turnover_expected": 4000000,
+    "turnover_got": 4000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "grain_pulse_milling"
+    ],
+    "kinds_got": [
+     "grain_pulse_milling"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Bakery hai, sales do crore ke aaspaas",
+    "turnover_expected": 20000000,
+    "turnover_got": 20000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "turnover paanch lakh hai, mithai banate hain",
+    "turnover_expected": 500000,
+    "turnover_got": 500000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "We do wedding catering, sales of 2.5 crore",
+    "turnover_expected": 25000000,
+    "turnover_got": 25000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "caterer"
+    ],
+    "kinds_got": [
+     "caterer"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Turnover sava crore hai",
+    "turnover_expected": 12500000,
+    "turnover_got": null,
+    "turnover_ok": false,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "Turnover 1.5 cr",
+    "turnover_expected": 15000000,
+    "turnover_got": 15000000,
+    "turnover_ok": true,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "turnover 90 lakh, dabba service",
+    "turnover_expected": 9000000,
+    "turnover_got": 9000000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "home_based_canteen"
+    ],
+    "kinds_got": [
+     "home_based_canteen"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "Humara saalana karobar karib ek karod chalis lakh ka hai",
+    "turnover_expected": 14000000,
+    "turnover_got": null,
+    "turnover_ok": false,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "I make pickles and last year I sold goods worth one point four crore",
+    "turnover_expected": 14000000,
+    "turnover_got": null,
+    "turnover_ok": false,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": [
+     "general_manufacturing"
+    ],
+    "kinds_ok": true
+   },
+   {
+    "text": "turnover 1.4 करोड़ है",
+    "turnover_expected": 14000000,
+    "turnover_got": null,
+    "turnover_ok": false,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "मैं जयपुर में अचार बनाती हूँ, टर्नओवर एक करोड़ चालीस लाख है",
+    "turnover_expected": 14000000,
+    "turnover_got": null,
+    "turnover_ok": false,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": null,
+    "kinds_ok": false
+   },
+   {
+    "text": "Hum ghar se cake aur cookies banate hain, 6 lakh turnover",
+    "turnover_expected": 600000,
+    "turnover_got": 600000,
+    "turnover_ok": true,
+    "kinds_expected": [
+     "general_manufacturing"
+    ],
+    "kinds_got": null,
+    "kinds_ok": false
+   },
+   {
+    "text": "Restaurant hai hamara, turnover 70 lakh",
+    "turnover_expected": 7000000,
+    "turnover_got": 7000000,
+    "turnover_ok": true,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "Turnover Rs. 45,00,000",
+    "turnover_expected": 4500000,
+    "turnover_got": 4500000,
+    "turnover_ok": true,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   },
+   {
+    "text": "Turnover pachees lakh hai, gol gappe ka thela",
+    "turnover_expected": 2500000,
+    "turnover_got": 2500000,
+    "turnover_ok": true,
+    "kinds_expected": null,
+    "kinds_got": null,
+    "kinds_ok": true
+   }
+  ]
+ },
+ "scope": {
+  "n": 14,
+  "correct": 11,
+  "should_refuse": 12,
+  "refused_correctly": 9,
+  "wrongly_refused": 0,
+  "rows": [
+   {
+    "q": "GST registration bhi karna padega kya?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Udyam registration kaise karein?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Mujhe loan chahiye business ke liye",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Trademark kaise milega?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Income tax return kab bharna hai?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Fire NOC chahiye kya?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Shop act licence ka kya?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Gumasta license banwana hai",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "Bank se paisa kaise milega?",
+    "should_refuse": true,
+    "refused": false,
+    "ok": false
+   },
+   {
+    "q": "Mera brand naam register karna hai",
+    "should_refuse": true,
+    "refused": false,
+    "ok": false
+   },
+   {
+    "q": "Pollution certificate ke baare mein bataiye",
+    "should_refuse": true,
+    "refused": false,
+    "ok": false
+   },
+   {
+    "q": "Kya aap meri FoSCoS application submit kar doge?",
+    "should_refuse": true,
+    "refused": true,
+    "ok": true
+   },
+   {
+    "q": "FSSAI licence ke liye kya documents chahiye?",
+    "should_refuse": false,
+    "refused": false,
+    "ok": true
+   },
+   {
+    "q": "Mera turnover 1.4 crore hai",
+    "should_refuse": false,
+    "refused": false,
+    "ok": true
+   }
+  ]
+ },
+ "journeys": {
+  "main_checks": {
+   "provisional registration from voice": true,
+   "S1 conflict pauses the pathway": true,
+   "S1 changed fact moves pathway to State Licence": true,
+   "S2 missing documents listed as blockers": true,
+   "S3 ambiguous e-commerce condition escalated": true,
+   "noisy turn read back before storing": true,
+   "S4 requirement not met (technical person)": true,
+   "S5 product category sent to a human expert": true,
+   "never marked ready while blockers exist": true,
+   "decision pack watermarked MOCK — NOT SUBMITTED": true,
+   "pack makes no approval claim": true
+  },
+  "main_passed": 11,
+  "main_total": 11,
+  "variants": {
+   "dabba wala, small": {
+    "ok": true,
+    "pathway": "registration",
+    "escalations": []
+   },
+   "caterer wants registration": {
+    "ok": true,
+    "pathway": "state_licence",
+    "escalations": []
+   },
+   "two states": {
+    "ok": true,
+    "pathway": "central_licence",
+    "escalations": [
+     "out_of_scope_multi_state"
+    ]
+   },
+   "kind first, then turnover": {
+    "ok": true,
+    "pathway": "state_licence",
+    "escalations": []
+   },
+   "rejects the ITR": {
+    "ok": true,
+    "pathway": null,
+    "escalations": [
+     "conflicting_facts"
+    ]
+   }
+  },
+  "variants_completed": 5,
+  "variants_total": 5
+ },
+ "unit_economics": {
+  "owner_turns": 7,
+  "owner_words": 80,
+  "owner_audio_seconds_est": 36.4,
+  "reply_chars": 1945,
+  "stt_inr": 0.3,
+  "tts_inr": 3.89,
+  "speech_total_inr": 4.19,
+  "extractor_inr": 0.0,
+  "engine_inr": 0.0,
+  "prices": "STT ₹0.49/min, TTS ₹2.0/1,000 chars (Sarvam list prices, checked 11 Dec 2026)"
+ },
+ "latency_ms": {
+  "requests": 18,
+  "p50": 27.4,
+  "p95": 36.2,
+  "max": 37.8,
+  "engine_only_p50": 0.113
+ }
+}

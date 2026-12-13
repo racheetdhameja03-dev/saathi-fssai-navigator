@@ -311,6 +311,18 @@ def handle_message(s: dict, text: str, lang: str = "auto", asr_confidence: float
         s["metrics"]["cost_inr"] += ex["cost_inr"]
         _audit(s, "extraction", {"engine": ex["engine"], "facts": ex["facts"], "fallback": ex.get("fallback_reason")})
 
+    # 1b. asked to make a real submission: never, and say so plainly
+    if hinglish.asks_real_submission(norm):
+        _audit(s, "refused_real_submission", {"text": norm})
+        s["transcript"][-1]["refused"] = True
+        parts.append(("Main FoSCoS ya FSSAI par asli application submit nahi kar sakti, aur kabhi nahi karungi. "
+                      "Main sirf ek MOCK draft aur taiyaari ki list bana sakti hoon. Asli aavedan aapko ya aapke "
+                      "authorised vyakti ko khud FoSCoS par karna hoga.",
+                      "I can't and won't submit a real application on FoSCoS or to FSSAI. I can only prepare a MOCK "
+                      "draft and a readiness list. You, or a person you authorise, must file the real application on FoSCoS yourselves."))
+        if not ex["facts"]:
+            return _finish(s, parts + _next_question(s), [], t0)
+
     # 2. out of scope
     if ex.get("out_of_scope"):
         _audit(s, "out_of_scope", {"topic": ex["out_of_scope"]})
@@ -427,10 +439,13 @@ def _finish(s, parts, cites, t0, ask_conflict=True) -> dict:
                          "reason": _pathway_reason(s, res)}
                 s["events"].append(event)
                 _audit(s, "pathway_changed", event)
+                # no fee when the tier came from a rule without a band (e.g. multi-state, out of scope)
+                fee_hi = f" Fee ₹{fee:,} saalana." if fee else ""
+                fee_en = f" Fee ₹{fee:,} a year." if fee else ""
                 parts.append((f"Pathway badal gaya: {PATHWAY_HI[prev['pathway']]} → {PATHWAY_HI[res.pathway]}. "
-                              f"{event['reason']['hi']} Fee ₹{fee:,} saalana. 1 April 2026 ke baad mila licence renew nahi karna padta.",
+                              f"{event['reason']['hi']}{fee_hi} 1 April 2026 ke baad mila licence renew nahi karna padta.",
                               f"Pathway changed: {PATHWAY_EN[prev['pathway']]} → {PATHWAY_EN[res.pathway]}. "
-                              f"{event['reason']['en']} Fee ₹{fee:,} a year. Licences issued after 1 Apr 2026 need no renewal."))
+                              f"{event['reason']['en']}{fee_en} Licences issued after 1 Apr 2026 need no renewal."))
                 cites += ["S-ORDER-2026", "S-KOB-2026", "S-FAQ-2026"]
             else:
                 state = " Yeh abhi provisional hai." if res.provisional else ""
