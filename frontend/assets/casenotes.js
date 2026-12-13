@@ -260,28 +260,33 @@
 
   // Saathi glue: one ribbon per view, mounted only while that view is on screen.
   const ribbons = { welcome: $("#ribbonWelcome"), work: $("#ribbonWork") };
-  const unmountRibbon = {};
+  const unmountRibbon = {}, living = {};   // living: the drawn ribbon inside each mounted component
   function mountRibbonsFor(v) {
     for (const [k, el] of Object.entries(ribbons)) {
-      if (k === v && !unmountRibbon[k]) unmountRibbon[k] = mountSaathiRibbon(el);
-      else if (k !== v && unmountRibbon[k]) { unmountRibbon[k](); delete unmountRibbon[k]; }
+      if (k === v && !unmountRibbon[k]) {
+        const off = mountSaathiRibbon(el), lr = window.mountLivingRibbon ? window.mountLivingRibbon(el, { seed: k === "work" ? 19.4 : 7.3 }) : null;
+        living[k] = lr; unmountRibbon[k] = () => { off(); lr && lr.destroy(); delete living[k]; };
+      } else if (k !== v && unmountRibbon[k]) { unmountRibbon[k](); delete unmountRibbon[k]; }
     }
   }
   // Low-power devices and a low battery hold the artwork still, like reduced motion.
   const lowPower = !!(navigator.connection && navigator.connection.saveData) || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
   let still = RM.matches || lowPower;
-  function setStill(v) { still = v; document.body.classList.toggle("still", v); if (v) ribbons.work.style.removeProperty("scale"); }
+  function setStill(v) { still = v; document.body.classList.toggle("still", v); if (v) ribbons.work.style.removeProperty("scale"); Object.values(living).forEach((l) => l && l.refresh()); }
   document.body.classList.toggle("still", still);
   RM.addEventListener("change", () => setStill(RM.matches || lowPower));
   if (navigator.getBattery) navigator.getBattery().then((b) => { const upd = () => setStill(RM.matches || lowPower || (!b.charging && b.level <= .2)); b.addEventListener("levelchange", upd); b.addEventListener("chargingchange", upd); upd(); }).catch(() => {});
   document.addEventListener("visibilitychange", () => document.body.classList.toggle("paused", document.hidden));
   // Keyboard focus on an entry inclines the welcome ribbon toward it, within the component's own ±3° range.
   $$(".entry-btn").forEach((b) => {
-    b.addEventListener("focus", () => { if (b.matches(":focus-visible") && !still) ribbons.welcome.style.setProperty("--yaw", (+b.dataset.lean * 3).toFixed(2) + "deg"); });
-    b.addEventListener("blur", () => ribbons.welcome.style.removeProperty("--yaw"));
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible") && !still) { ribbons.welcome.style.setProperty("--yaw", (+b.dataset.lean * 3).toFixed(2) + "deg"); living.welcome?.setLean(+b.dataset.lean); } });
+    b.addEventListener("blur", () => { ribbons.welcome.style.removeProperty("--yaw"); living.welcome?.setLean(0); });
   });
   // While listening, the chat ribbon breathes with the real microphone level (nothing is invented).
-  function ribbonLevel(s) { if (still || s === 1) ribbons.work.style.removeProperty("scale"); else ribbons.work.style.scale = s.toFixed(4); }
+  function ribbonLevel(s) {
+    if (living.work?.live) { living.work.setLevel(s); return; }        // the drawn band swells its lobes instead of scaling
+    if (still || s === 1) ribbons.work.style.removeProperty("scale"); else ribbons.work.style.scale = s.toFixed(4);
+  }
 
   // ================================================================== views + history
   function show(v, { animate = false, push = false, focus = null } = {}) {

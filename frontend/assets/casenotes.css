@@ -81,6 +81,13 @@ a{color:var(--pine)}
 /* composite only (pixels untouched): every ribbon pixel is darker than the page, so the asset's off-white field takes the page colour and no box shows */
 .saathi-ribbon img{mix-blend-mode:darken}
 .chat-head h1{position:relative}
+/* living ribbon: drawn strands over the same box; the supplied image returns whenever motion is off */
+.saathi-ribbon__tilt{position:relative}
+.living-ribbon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;animation:saathi-hover 5s ease-in-out infinite}
+.saathi-ribbon img{transition:opacity .45s ease}
+.saathi-ribbon.is-live .living-ribbon{opacity:1}
+.saathi-ribbon.is-live img{opacity:0}
+body.paused .living-ribbon{animation-play-state:paused}
 /* hidden tab, low-power device or low battery: hold the artwork still, as reduced motion does */
 body.paused .saathi-ribbon img{animation-play-state:paused}
 body.still .saathi-ribbon img{animation:none}
